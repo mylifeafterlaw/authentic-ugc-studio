@@ -94,7 +94,7 @@ const ContactSection = () => {
             <span className="italic" style={{ color: "#f8ddc7" }}>into ads that sell</span>
           </h2>
           <p className="font-body text-base max-w-md mx-auto" style={{ color: "rgba(244,236,220,0.62)" }}>
-            Send me your brief and I&rsquo;ll come back with&nbsp;ideas.
+            Got a product you want more people to understand? Send me your brief and I&rsquo;ll come back with&nbsp;ideas.
           </p>
         </motion.div>
 

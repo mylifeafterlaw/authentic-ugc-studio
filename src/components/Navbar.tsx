@@ -6,8 +6,8 @@ import jcMark from "@/assets/jc-mark.png";
 import { Link } from "react-router-dom";
 
 const navLinks = [
-  { label: "Home", href: "#hero" },
   { label: "Portfolio", href: "#portfolio" },
+  { label: "How I work", href: "#how-i-work" },
   { label: "Services", href: "#services" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
@@ -52,7 +52,7 @@ const Navbar = () => {
         </button>
 
         {/* Desktop — centre links */}
-        <div className="hidden md:flex items-center gap-8 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div className="hidden md:flex items-center gap-6 lg:gap-9 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
           {navLinks.map((link) => (
             <button
               key={link.href}
@@ -69,7 +69,7 @@ const Navbar = () => {
           <Link
             to="/new-to-ugc"
             onClick={() => trackClick("New to UGC", "navbar")}
-            className={`hidden lg:inline font-body text-sm font-medium underline underline-offset-4 decoration-1 transition-colors ${scrolled ? "text-muted-foreground hover:text-foreground" : "text-[#F4ECDC]/85 hover:text-[#F4ECDC]"}`}
+            className={`hidden xl:inline font-body text-sm font-medium underline underline-offset-4 decoration-1 transition-colors ${scrolled ? "text-muted-foreground hover:text-foreground" : "text-[#F4ECDC]/85 hover:text-[#F4ECDC]"}`}
           >
             New to UGC?
           </Link>

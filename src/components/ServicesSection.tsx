@@ -22,15 +22,6 @@ const services = [
   { img: hookStill, label: "Hook-led short-form", desc: "Built for TikTok and Reels" },
 ];
 
-// The creative process, step by step.
-const process = [
-  { title: "Brief", desc: "I get to know your product, audience and goal. No script needed." },
-  { title: "Hooks and outline", desc: "A few opening hooks and a simple plan, agreed before I film." },
-  { title: "Filming", desc: "Real settings, with extra takes and angles so the edit has options." },
-  { title: "Editing", desc: "Pacing, captions, product shots and a clear call to action." },
-  { title: "Review and delivery", desc: "Two rounds of tweaks, then files ready to post or run as ads." },
-];
-
 const ServicesSection = () => (
   <section
     id="services"
@@ -126,33 +117,6 @@ const ServicesSection = () => (
           </li>
         </motion.ul>
       </div>
-
-      {/* How a video comes together */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="mt-16 pt-12 border-t"
-        style={{ borderColor: LINE }}
-      >
-        <h3 className="font-heading text-2xl md:text-3xl text-center mb-8" style={{ color: CREAM }}>
-          How a video comes together
-        </h3>
-        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-5">
-          {process.map((p, i) => (
-            <li key={p.title} className="text-left">
-              <span
-                className="w-8 h-8 rounded-full flex items-center justify-center font-heading text-sm mb-3"
-                style={{ border: `1px solid rgba(244,236,220,0.55)`, color: CREAM }}
-              >
-                {i + 1}
-              </span>
-              <p className="font-body text-sm font-semibold" style={{ color: CREAM }}>{p.title}</p>
-              <p className="font-body text-sm leading-relaxed mt-1" style={{ color: SOFT }}>{p.desc}</p>
-            </li>
-          ))}
-        </ol>
-      </motion.div>
 
       <p className="font-body text-xs text-center mt-12" style={{ color: "rgba(244,236,220,0.55)" }}>
         Ex-lawyer, so briefs are followed closely and deadlines are&nbsp;met.

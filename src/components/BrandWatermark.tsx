@@ -17,9 +17,9 @@ const MARKS: Array<{ l: number; t: number; s: number; r: number; o: number }> = 
   // wide, so its 200px lead mark covered ~a quarter of the hero; fixed pixels
   // shrank to a tenth on real wide screens. vw keeps the mockup's proportions
   // at any viewport. The lead mark sits large behind the text column.
-  { l: 6, t: 10, s: 24, r: -12, o: 0.05 },
-  { l: 56, t: 38, s: 11, r: 18, o: 0.04 },
-  { l: 76, t: 70, s: 17, r: -22, o: 0.05 },
+  { l: 1, t: 2, s: 36, r: -12, o: 0.06 },
+  { l: 52, t: 30, s: 15, r: 18, o: 0.045 },
+  { l: 70, t: 58, s: 27, r: -22, o: 0.055 },
 ];
 
 /**

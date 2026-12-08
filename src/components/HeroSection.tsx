@@ -13,6 +13,7 @@ import { r2 } from "@/lib/media";
 // (preview = the hook only, under 1 MB); brands pick a video and a hook, and
 // "Watch with sound" plays the full version of whatever is selected.
 type Hook = { label: string; video: string; preview: string };
+
 type Review = { quote: string; name: string; role: string };
 const FEATURED: { name: string; poster: string; hooks: Hook[]; review: Review }[] = [
   {
@@ -38,7 +39,7 @@ const FEATURED: { name: string; poster: string; hooks: Hook[]; review: Review }[
       quote:
         "I was impressed with how professional the experience was all the way through and really appreciate the edits. The delivery of the hooks and the CTA was done really well too and the whole thing was a great representation of what I was after so overall am very happy.",
       name: "Sam",
-      role: "Evolve",
+      role: "Co-founder, Evolve",
     },
     hooks: [
       { label: "A", video: r2("evolve-hook-a.mp4"), preview: r2("evolve-hook-a-preview.mp4") },
@@ -138,7 +139,7 @@ const HeroSection = () => {
           <p className="flex items-center gap-2.5 justify-center lg:justify-start mb-3">
             <span aria-hidden="true" className="inline-block w-6 h-[2px]" style={{ background: "#F4ECDC" }} />
             <span className="font-body text-xs sm:text-sm font-bold uppercase tracking-[0.16em] sm:tracking-[0.28em]" style={{ color: "#F4ECDC" }}>
-              Lawyer turned UGC Creator
+              UGC creator · former lawyer
             </span>
             {/* Trailing rule balances the centred kicker on mobile; desktop is
                 left-aligned so it keeps the single leading rule only. */}
@@ -149,17 +150,18 @@ const HeroSection = () => {
               phrases take a blush pink — the oxblood family lightened — so the
               promise a brand cares about carries the emphasis. */}
           <h1
-            className="font-heading text-3xl sm:text-4xl lg:text-5xl leading-[1.09] mb-2 font-semibold"
+            className="font-heading text-[1.85rem] sm:text-[2.25rem] lg:text-[clamp(2.1rem,2.9vw,2.55rem)] leading-[1.2] tracking-[0.005em] mb-2.5 [text-wrap:balance] lg:[text-wrap:wrap] lg:whitespace-nowrap lg:-mr-40"
             style={{
               color: "#FFFAF0",
-              textShadow: "0 3px 14px rgba(20,4,8,0.75), 0 1px 3px rgba(20,4,8,0.6)",
+              textShadow: "0 2px 18px rgba(20,4,8,0.55)",
             }}
           >
-            I turn <span style={{ color: "#F2B8B5" }}>your products</span> into ads that{" "}
-            <span style={{ color: "#F2B8B5" }}>sell</span>.
+            Every purchase has <span style={{ color: "#F2B8B5" }}>a&nbsp;reason</span>
+            <br className="hidden lg:inline" /> behind it and <span style={{ color: "#F2B8B5" }}>a&nbsp;doubt</span>
+            <br className="hidden lg:inline" /> standing in the&nbsp;way.
           </h1>
-          <p className="font-body text-base" style={{ color: "rgba(244,236,220,0.62)" }}>
-            More hooks to test, less back-and-forth.
+          <p className="font-body text-base sm:text-lg font-medium" style={{ color: "rgba(244,236,220,0.88)" }}>
+            I find both, then build the video around&nbsp;them.
           </p>
         </motion.div>
 
@@ -175,7 +177,7 @@ const HeroSection = () => {
           {/* Niches row — led by a small Union Jack (inline SVG, not the emoji:
               Windows renders the flag emoji as the letters "GB"). The flag
               replaces the word BRITISH as the nationality signal. */}
-          <p className="mt-4 mb-2 font-body text-xs sm:text-sm tracking-[0.2em] uppercase" style={{ color: "rgba(240,205,190,0.7)" }}>
+          <p className="mt-4 mb-7 font-body text-xs sm:text-sm tracking-[0.2em] uppercase" style={{ color: "rgba(240,205,190,0.7)" }}>
             <svg
               viewBox="0 0 60 30"
               className="inline-block w-5 sm:w-6 h-auto shrink-0 rounded-[2px] align-[-2px] mr-2"
@@ -188,28 +190,8 @@ const HeroSection = () => {
               <path d="M30,0 V30 M0,15 H60" stroke="#ffffff" strokeWidth="10" />
               <path d="M30,0 V30 M0,15 H60" stroke="#C8102E" strokeWidth="6" />
             </svg>
-            Beauty · Wellness · Tech ·<br className="sm:hidden" /> Travel · Lifestyle
+            Beauty · Wellness · Tech ·<br className="sm:hidden" /> Travel · Lifestyle&nbsp;+
           </p>
-
-          {/* CTAs */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mt-5 mb-5">
-
-            <button
-              onClick={() => {
-                trackClick("View Work", "hero");
-                scrollTo("#portfolio");
-              }}
-              className="bg-[#F4ECDC] text-[#5C1220] font-body font-semibold px-8 py-3 rounded-full shadow-[0_14px_30px_-12px_rgba(0,0,0,0.5)] hover:bg-white transition-colors text-base"
-            >
-              View Portfolio
-            </button>
-            <button
-              onClick={() => scrollTo("#contact")}
-              className="border-2 border-[#F4ECDC] text-[#F4ECDC] font-body font-semibold px-8 py-3 rounded-full hover:bg-[#F4ECDC] hover:text-[#5C1220] transition-colors text-base"
-            >
-              Get in Touch
-            </button>
-          </div>
 
           {/* Third-party proof — editorial pull-quote, above the fold */}
           <figure

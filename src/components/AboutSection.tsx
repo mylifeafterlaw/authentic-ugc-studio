@@ -48,8 +48,9 @@ const AboutSection = () => (
           <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl text-foreground mb-3">About Jess</h2>
           <p className="font-body text-base text-muted-foreground mb-5">The real life your product gets filmed in.</p>
           <p className="font-body text-base leading-relaxed text-foreground/85 max-w-xl mx-auto lg:mx-0">
-            I make UGC from real, everyday life: the gym, the scooter, a café, my kitchen. Natural, relatable videos
-            that feel like a friend&rsquo;s recommendation, not an&nbsp;ad.
+            I spent eight years in law working out why people agree to things, and why they hesitate. Now I get to
+            bring that to your ads, along with briefs read properly, clear communication and everything agreed
+            in&nbsp;writing.
           </p>
 
           <ul className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 text-left">

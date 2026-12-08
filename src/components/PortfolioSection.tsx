@@ -10,7 +10,6 @@ const tattooVideo = r2("tattoo-chiang-mai.mp4");
 const huskiesVideo = r2("huskies.mp4");
 const rajadamnernVideo = r2("rajadamnern.mp4");
 const cinemaVideo = r2("cinema.mp4");
-const cafeWatVideo = r2("cafe-wat-bang-nam-phueng.mp4");
 import rajaStadiumPoster from "@/assets/raja-stadium-poster.jpg";
 const productTripleHookVideo = r2("Product_UGC_Triple_hook_voiceover_b-roll-2.mp4");
 import productVideo5 from "@/assets/product-video-5.mp4.asset.json";
@@ -30,7 +29,6 @@ import productUGCPoster from "@/assets/product-ugc-poster.jpg";
 import tattooPoster from "@/assets/tattoo-poster.jpg";
 import huskiesPoster from "@/assets/huskies-poster.jpg";
 import cinemaPoster from "@/assets/cinema-face-poster.jpg";
-import cafeWatPoster from "@/assets/cafe-wat-poster.jpg";
 const techAppsVideo1 = r2("tech-apps-video-1.mp4");
 import techAppsVideo1Poster from "@/assets/tech-apps-video-1-poster.jpg";
 const techAppsVideo2 = r2("Playful_Video_2_-_FINAL-2.mp4");
@@ -74,6 +72,9 @@ type Tile = {
   hooks?: { label: string; video: string; preview: string }[];
   stat?: string; // proof line under the caption, e.g. "52K organic views"
   statNote?: string; // where the stat comes from, shown small under the badge
+  pending?: boolean; // hide until the video files are live on R2
+  featured?: boolean; // paid client work: a soft highlight ring around the tile
+  hooksNote?: string; // replaces "N hooks · same body" when the versions are different cuts
 };
 
 type Category = {
@@ -84,7 +85,7 @@ type Category = {
 
 // Edit this array to add/remove tiles or categories.
 // Each tile has a real poster still + lazy-loaded video for fast mobile loading.
-const categories: Category[] = [
+const allCategories: Category[] = [
   {
     id: "beauty-skincare",
     name: "Beauty & Skincare",
@@ -149,6 +150,7 @@ const categories: Category[] = [
       },
       {
         subject: "Hume Health",
+        featured: true,
         format: "Hook-led · talking-to-camera · ad-style CTA",
         poster: humeBand2Hook3Poster,
         videoUrl: humeBand2Hook3,
@@ -198,6 +200,7 @@ const categories: Category[] = [
       },
       {
         subject: "Evolve · Conversation Cards",
+        featured: true,
         format: "Paid client · multi-person shoot · talking-to-camera, B-roll and app demo",
         videoUrl: evolveHookA,
         tags: ["Hook-led", "Talking-to-camera", "B-roll", "Hook variations"],
@@ -222,17 +225,17 @@ const categories: Category[] = [
       },
       {
         subject: "Playful App",
-        format: "Hook-led · talking-to-camera",
-        poster: playfulVideo3Poster,
-        videoUrl: playfulVideo3,
-        tags: ["Hook-led", "Talking-to-camera"],
-      },
-      {
-        subject: "Playful App",
         format: "Hook-led · screen recording · talking-to-camera greenscreen overlay",
         poster: playfulArrivalPoster,
         videoUrl: playfulArrivalVideo,
         tags: ["Hook-led", "Screen recording", "Talking-to-camera"],
+      },
+      {
+        subject: "Playful App",
+        format: "Hook-led · talking-to-camera",
+        poster: playfulVideo3Poster,
+        videoUrl: playfulVideo3,
+        tags: ["Hook-led", "Talking-to-camera"],
       },
     ],
   },
@@ -240,14 +243,6 @@ const categories: Category[] = [
     id: "accommodation",
     name: "Travel",
     tiles: [
-      {
-        subject: "eSIM · Sim Local",
-        format: "Hook-led · B-roll and voiceover · app screen recording",
-        videoUrl: simLocalFirstHour,
-        stat: "63K organic views",
-        statNote: "Instagram & Facebook",
-        tags: ["Hook-led", "B-roll", "Voiceover", "Screen recording"],
-      },
       {
         subject: "Condo tour · Chiang Mai",
         format: "Hook-led · talking-to-camera · B-roll and voiceover",
@@ -261,6 +256,13 @@ const categories: Category[] = [
         poster: vietnamApartmentPoster,
         videoUrl: vietnamApartmentVideo,
         tags: ["B-roll", "Voiceover"],
+      },
+      {
+        subject: "eSIM · Sim Local",
+        format: "Hook-led · B-roll and voiceover · app screen recording",
+        videoUrl: simLocalFirstHour,
+        stat: "65K organic views",
+        tags: ["Hook-led", "B-roll", "Voiceover", "Screen recording"],
       },
       {
         subject: "Apartment tour · Vietnam",
@@ -283,6 +285,33 @@ const categories: Category[] = [
     name: "Lifestyle & Experience",
     tiles: [
       {
+        subject: "Heart N Soul Massage · Chiang Mai",
+        pending: true,
+        format: "Hook-led · talking-to-camera and B-roll",
+        videoUrl: r2("hns-hook-a.mp4"),
+        tags: ["Hook-led", "Talking-to-camera", "B-roll"],
+      },
+      {
+        subject: "Kiyora Spa · Chiang Mai",
+        pending: true,
+        format: "Hook-led · talking-to-camera and B-roll",
+        videoUrl: r2("kiyora-deep-sleep.mp4"),
+        tags: ["Hook-led", "Talking-to-camera", "B-roll"],
+      },
+      {
+        subject: "TED's Coffee · Chiang Mai",
+        pending: true,
+        format: "Hook-led · talking-to-camera and B-roll",
+        videoUrl: r2("teds-hook-c.mp4"),
+        hooksNote: "2 versions tested",
+        tags: ["Hook-led", "Talking-to-camera", "B-roll", "Hook variations"],
+        // A = cheesecake zoom (posted 27 Nov), B = outside with emojis (posted 25 Nov)
+        hooks: [
+          { label: "A", video: r2("teds-hook-c.mp4"), preview: r2("teds-hook-c-preview.mp4") },
+          { label: "B", video: r2("teds-hook-a.mp4"), preview: r2("teds-hook-a-preview.mp4") },
+        ],
+      },
+      {
         subject: "Laser hair removal",
         format: "Hook-led · talking-to-camera and B-roll · clinic treatment",
         poster: laserHairRemovalPoster,
@@ -300,10 +329,12 @@ const categories: Category[] = [
         videoUrl: productUGC,
         tags: ["Talking-to-camera"],
       },
-      { subject: "Café · Bangkok", format: "Hook-led · B-roll and voiceover", poster: cafeWatPoster, videoUrl: cafeWatVideo, tags: ["Hook-led", "B-roll", "Voiceover"] },
     ],
   },
 ];
+
+// Tiles marked pending stay hidden until their videos are uploaded to R2.
+const categories: Category[] = allCategories.map((c) => ({ ...c, tiles: c.tiles.filter((t) => !t.pending) }));
 
 // Ordered FORMAT tag vocabulary for the cross-section filter bar. These cut
 // across categories (not a duplicate of the section headings) on a single
@@ -328,7 +359,7 @@ const TAG_COUNTS: Record<string, number> = FORMAT_TAGS.reduce((acc, tag) => {
   return acc;
 }, {} as Record<string, number>);
 
-const TOTAL_TILES = categories.reduce((n, cat) => n + cat.tiles.length, 0);
+export const TOTAL_TILES = categories.reduce((n, cat) => n + cat.tiles.length, 0);
 
 // Mobile-only swipe cue: minimal white chevron + "swipe" label, no circle/border.
 const SwipeCue = () => (
@@ -352,6 +383,7 @@ type Tone = "light" | "dark" | undefined;
 // the visible order, so filtering can flip it — hence both are shipped.
 const THUMBS = import.meta.glob<string>("@/assets/thumbs/*.jpg", { eager: true, import: "default" });
 const THUMB_ID: Record<string, string> = {
+  [r2("teds-hook-c.mp4")]: "31", [r2("kiyora-deep-sleep.mp4")]: "32", [r2("hns-hook-a.mp4")]: "33",
   [evolveHookA]: "30", [simLocalFirstHour]: "29", [centellaAmpoule]: "28", [laserHairRemoval]: "01", [hairProductVideo]: "02", [livingBeautifulVideo]: "03",
   [skinUsedVideo]: "04",
   [waterbottleTest]: "06", [creatineTtc]: "07", [humeBand2Hook3]: "08",
@@ -361,7 +393,7 @@ const THUMB_ID: Record<string, string> = {
   [condoVideo]: "18", [vietnamApartmentVideo]: "19", [vietnamApartment2Video]: "20",
   [singaporeZooVideo]: "21",
   [tattooVideo]: "22", [huskiesVideo]: "23", [rajadamnernVideo]: "24",
-  [cinemaVideo]: "25", [cafeWatVideo]: "26", [productUGC]: "27",
+  [cinemaVideo]: "25", [productUGC]: "27",
 };
 
 const posterFor = (tile: Tile, tone: Tone) => {
@@ -478,11 +510,17 @@ const VideoTile = ({
   const shellClass = framed
     ? "rounded-[2.4rem] bg-foreground p-2 shadow-elevated"
     : "rounded-[1.9rem] overflow-hidden";
+  // Featured (paid client) tiles get a thin ring and a faint glow.
+  const ring = tile.featured
+    ? tone === "dark"
+      ? "0 0 0 2px rgba(242,184,181,0.9), 0 0 34px -6px rgba(242,184,181,0.55), "
+      : "0 0 0 2px rgba(92,18,32,0.85), 0 0 34px -6px rgba(92,18,32,0.35), "
+    : "";
   const shellStyle = framed
     ? undefined
     : tone === "dark"
-      ? { boxShadow: "0 30px 55px -20px rgba(0,0,0,0.62), inset 0 0 0 1px rgba(244,236,220,0.16)" }
-      : { boxShadow: "0 26px 48px -20px rgba(46,20,25,0.35), inset 0 0 0 1px rgba(46,20,25,0.08)" };
+      ? { boxShadow: ring + "0 30px 55px -20px rgba(0,0,0,0.62), inset 0 0 0 1px rgba(244,236,220,0.16)" }
+      : { boxShadow: ring + "0 26px 48px -20px rgba(46,20,25,0.35), inset 0 0 0 1px rgba(46,20,25,0.08)" };
 
   return (
     <div
@@ -565,7 +603,7 @@ const VideoTile = ({
             className="font-body text-[0.55rem] uppercase tracking-[0.18em] font-semibold"
             style={{ color: capSub }}
           >
-            {hooks.length} hooks · same body
+            {tile.hooksNote ?? `${hooks.length} hooks · same body`}
           </p>
           <div className="flex items-center gap-1.5" role="group" aria-label="Choose a hook">
             {hooks.map((h, i) => {
@@ -598,22 +636,22 @@ const VideoTile = ({
       {caption}
 
       {tile.stat && (
-        <p className="mt-2 flex justify-center">
+        <p className="mt-1.5 flex justify-center">
           <span
-            className="inline-flex items-center gap-1.5 font-body text-[0.6rem] font-semibold uppercase tracking-[0.12em] rounded-full px-2.5 py-1"
+            className="inline-flex items-center gap-1 font-body text-[0.5rem] font-semibold uppercase tracking-[0.12em] rounded-full px-2 py-0.5"
             style={
               tone === "dark"
                 ? { background: "rgba(244,236,220,0.14)", color: "#F4ECDC" }
                 : { background: "rgba(92,18,32,0.09)", color: "#5C1220" }
             }
           >
-            <Eye className="w-3 h-3" aria-hidden="true" />
+            <Eye className="w-2.5 h-2.5" aria-hidden="true" />
             {tile.stat}
           </span>
         </p>
       )}
       {tile.stat && tile.statNote && (
-        <p className="mt-1 text-center font-body text-[0.55rem] tracking-[0.08em]" style={{ color: capSub }}>
+        <p className="mt-0.5 text-center font-body text-[0.5rem] tracking-[0.08em]" style={{ color: capSub }}>
           {tile.statNote}
         </p>
       )}
@@ -786,7 +824,7 @@ const PortfolioSection = () => {
   const shownCount = visibleCategories.reduce((n, c) => n + c.tiles.length, 0);
 
   return (
-    <section id="portfolio" className="py-20 lg:py-28 scroll-smooth overflow-x-clip bg-[#F4ECDC]">
+    <section id="portfolio" className="pt-20 lg:pt-28 pb-0 scroll-smooth overflow-x-clip bg-[#F4ECDC]">
     <div className="mx-auto w-full max-w-[1500px] px-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -866,7 +904,7 @@ const PortfolioSection = () => {
           // Every section is a full-bleed band, alternating cream ↔ oxblood.
           // Tone follows the VISIBLE index so bands keep alternating even when
           // filtering collapses one out.
-          const tone: Tone = catIdx % 2 === 0 ? "light" : "dark";
+          const tone: Tone = catIdx % 2 === 0 ? "dark" : "light";
           const blockBg =
             tone === "dark"
               ? "linear-gradient(176deg, #5C1220 0%, #520f1b 100%)"

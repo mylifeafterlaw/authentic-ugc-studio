@@ -2,8 +2,10 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
+import JumpBar from "@/components/JumpBar";
 import PortfolioSection from "@/components/PortfolioSection";
 import ServicesSection from "@/components/ServicesSection";
+import HowIWorkSection from "@/components/HowIWorkSection";
 import AboutSection from "@/components/AboutSection";
 import ContactSection from "@/components/ContactSection";
 import FloatingCTA from "@/components/FloatingCTA";
@@ -27,7 +29,9 @@ const Index = () => {
   <>
     <Navbar />
     <HeroSection />
+    <JumpBar />
     <PortfolioSection />
+    <HowIWorkSection />
     <ServicesSection />
     <AboutSection />
     {/* Wax-seal stamp straddling the About (cream) / Contact (oxblood) seam.
