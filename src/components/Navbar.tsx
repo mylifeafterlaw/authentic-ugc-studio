@@ -15,10 +15,18 @@ const navLinks = [
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
+  // The script name in the hero "moves up" into the bar once it scrolls
+  // underneath it.
+  const [showName, setShowName] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+      const name = document.getElementById("hero-name");
+      setShowName(name ? name.getBoundingClientRect().bottom < 70 : window.scrollY > 200);
+    };
+    onScroll();
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -40,15 +48,32 @@ const Navbar = () => {
         <button
           onClick={() => handleClick("#hero")}
           aria-label="Back to top"
-          className="flex items-center"
+          className="flex items-center gap-3"
         >
           <img
             src={jcMark}
-            alt="JC — Jess Cousin monogram"
+            alt="JC monogram, Jess Cousin"
             width={36}
             height={36}
             className="w-9 h-9"
           />
+          <span className="relative h-8 overflow-hidden flex items-center">
+            <AnimatePresence>
+              {showName && (
+                <motion.span
+                  key="name"
+                  initial={{ y: 24, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: 24, opacity: 0 }}
+                  transition={{ duration: 0.35, ease: "easeOut" }}
+                  className="font-script text-2xl sm:text-[1.7rem] leading-none whitespace-nowrap"
+                  style={{ color: "#5C1220" }}
+                >
+                  Jess Cousin
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </span>
         </button>
 
         {/* Desktop — centre links */}

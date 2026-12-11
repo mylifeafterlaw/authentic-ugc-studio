@@ -28,7 +28,7 @@ export const StampSVG = ({
       height={size}
       className={className}
       role="img"
-      aria-label="Content that connects — created by Jess"
+      aria-label="Content that connects, created by Jess"
     >
       <defs>
         <path id={`stamp-top-${ink}`} d="M 30.45,118.63 A 72,72 0 1 1 169.55,118.63" fill="none" />

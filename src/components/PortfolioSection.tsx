@@ -185,18 +185,18 @@ const allCategories: Category[] = [
     name: "Tech & Apps",
     tiles: [
       {
+        subject: "Issa Compass · Thai visa app",
+        featured: true,
+        format: "Paid client · hook-led · talking-to-camera, B-roll and app screens",
+        videoUrl: r2("R2%20upload%204/issa-visa.mp4"),
+        tags: ["Hook-led", "Talking-to-camera", "B-roll", "Screen recording"],
+      },
+      {
         subject: "Playful App",
         format: "Hook-led · talking-to-camera throughout · app demo",
         poster: techAppsVideo1Poster,
         videoUrl: techAppsVideo1,
         tags: ["Hook-led", "Talking-to-camera"],
-      },
-      {
-        subject: "Playful App",
-        format: "Hook-led · talking-to-camera · screen recording overlay",
-        poster: playfulArrivalVideo1Poster,
-        videoUrl: playfulArrivalVideo1,
-        tags: ["Hook-led", "Talking-to-camera", "Screen recording"],
       },
       {
         subject: "Evolve · Conversation Cards",
@@ -208,6 +208,13 @@ const allCategories: Category[] = [
           { label: "A", video: evolveHookA, preview: r2("evolve-hook-a-preview.mp4") },
           { label: "B", video: r2("evolve-hook-b.mp4"), preview: r2("evolve-hook-b-preview.mp4") },
         ],
+      },
+      {
+        subject: "Playful App",
+        format: "Hook-led · talking-to-camera · screen recording overlay",
+        poster: playfulArrivalVideo1Poster,
+        videoUrl: playfulArrivalVideo1,
+        tags: ["Hook-led", "Talking-to-camera", "Screen recording"],
       },
       {
         subject: "Playful App",
@@ -286,21 +293,18 @@ const allCategories: Category[] = [
     tiles: [
       {
         subject: "Heart N Soul Massage · Chiang Mai",
-        pending: true,
         format: "Hook-led · talking-to-camera and B-roll",
         videoUrl: r2("hns-hook-a.mp4"),
         tags: ["Hook-led", "Talking-to-camera", "B-roll"],
       },
       {
         subject: "Kiyora Spa · Chiang Mai",
-        pending: true,
         format: "Hook-led · talking-to-camera and B-roll",
-        videoUrl: r2("kiyora-deep-sleep.mp4"),
+        videoUrl: r2("kiyora-deep-sleep-v2.mp4"),
         tags: ["Hook-led", "Talking-to-camera", "B-roll"],
       },
       {
         subject: "TED's Coffee · Chiang Mai",
-        pending: true,
         format: "Hook-led · talking-to-camera and B-roll",
         videoUrl: r2("teds-hook-c.mp4"),
         hooksNote: "2 versions tested",
@@ -383,7 +387,8 @@ type Tone = "light" | "dark" | undefined;
 // the visible order, so filtering can flip it — hence both are shipped.
 const THUMBS = import.meta.glob<string>("@/assets/thumbs/*.jpg", { eager: true, import: "default" });
 const THUMB_ID: Record<string, string> = {
-  [r2("teds-hook-c.mp4")]: "31", [r2("kiyora-deep-sleep.mp4")]: "32", [r2("hns-hook-a.mp4")]: "33",
+  [r2("R2%20upload%204/issa-visa.mp4")]: "34",
+  [r2("teds-hook-c.mp4")]: "31", [r2("kiyora-deep-sleep-v2.mp4")]: "32", [r2("hns-hook-a.mp4")]: "33",
   [evolveHookA]: "30", [simLocalFirstHour]: "29", [centellaAmpoule]: "28", [laserHairRemoval]: "01", [hairProductVideo]: "02", [livingBeautifulVideo]: "03",
   [skinUsedVideo]: "04",
   [waterbottleTest]: "06", [creatineTtc]: "07", [humeBand2Hook3]: "08",
@@ -550,7 +555,7 @@ const VideoTile = ({
               {poster ? (
                 <img
                   src={inView ? poster : undefined}
-                  alt={tile.subject ?? tile.label ?? "Portfolio video"}
+                  alt={`${(tile.subject ?? tile.label ?? "Portfolio").replace(/ · /g, ", ")}: UGC video by Jess Cousin${tile.format ? `. ${tile.format.replace(/ · /g, ", ")}` : ""}`}
                   loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover scale-[1.03]"
                 />
@@ -751,7 +756,7 @@ const CategoryRow = ({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="flex gap-4 md:gap-6 overflow-x-auto px-1 snap-x snap-mandatory pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:px-0"
+        className="flex gap-4 md:gap-6 overflow-x-auto -mx-5 px-5 scroll-px-5 -mt-6 pt-6 -mb-6 pb-8 snap-x snap-mandatory [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:px-0"
       >
         {tiles.map((tile, idx) => (
           <div key={idx} className="snap-start">

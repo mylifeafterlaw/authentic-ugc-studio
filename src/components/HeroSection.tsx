@@ -6,6 +6,7 @@ import { trackClick } from "@/lib/analytics";
 import BrandWatermark from "@/components/BrandWatermark";
 import humePoster from "@/assets/thumbs/08-dark.jpg";
 import evolvePoster from "@/assets/thumbs/30-dark.jpg";
+import issaPoster from "@/assets/thumbs/34-dark.jpg";
 import { r2 } from "@/lib/media";
 
 
@@ -45,6 +46,18 @@ const FEATURED: { name: string; poster: string; hooks: Hook[]; review: Review }[
       { label: "A", video: r2("evolve-hook-a.mp4"), preview: r2("evolve-hook-a-preview.mp4") },
       { label: "B", video: r2("evolve-hook-b.mp4"), preview: r2("evolve-hook-b-preview.mp4") },
     ],
+  },
+  {
+    name: "Issa Compass",
+    poster: issaPoster,
+    review: {
+      quote:
+        "Working with Jess incredibly rewarding. She is conscientious with the brand guidelines, the messaging, and the objectives without having to be told anything twice. I’d highly recommend engaging her as a creator if you want realistic but professional grade scripts and execution!",
+      name: "Selene",
+      role: "Issa Compass",
+    },
+    // One hook only: the hook picker is hidden for single-hook videos.
+    hooks: [{ label: "A", video: r2("R2%20upload%204/issa-visa.mp4"), preview: r2("R2%20upload%204/issa-visa-preview.mp4") }],
   },
 ];
 
@@ -133,7 +146,7 @@ const HeroSection = () => {
           transition={{ duration: 0.7 }}
           className="order-1 lg:col-start-1 lg:row-start-1 lg:self-end text-center lg:text-left lg:pl-8 xl:pl-16"
         >
-          <p className="font-script text-3xl sm:text-4xl leading-none mb-3" style={{ color: "#F2B8B5" }}>
+          <p id="hero-name" className="font-script text-3xl sm:text-4xl leading-none mb-3" style={{ color: "#F2B8B5" }}>
             Jess Cousin
           </p>
           <p className="flex items-center gap-2.5 justify-center lg:justify-start mb-3">
@@ -325,7 +338,9 @@ const HeroSection = () => {
                 </>
               )}
 
-              {/* Hook buttons: under the play button; move to the top edge while the video plays */}
+              {/* Hook buttons: under the play button; move to the top edge while the video plays.
+                  Only shown when the video has more than one hook. */}
+              {feat.hooks.length > 1 && (
               <div
                 className={`absolute left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 rounded-full pl-2.5 pr-1 py-1 ${playing ? "top-2.5" : "top-[calc(50%+4.25rem)]"}`}
                 style={{ background: "rgba(46,20,25,0.55)", backdropFilter: "blur(6px)" }}
@@ -358,6 +373,7 @@ const HeroSection = () => {
                   );
                 })}
               </div>
+              )}
             </motion.div>
           </div>
           </div>

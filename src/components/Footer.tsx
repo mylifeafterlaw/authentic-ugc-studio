@@ -7,7 +7,6 @@ const Footer = () => (
     <div className="container text-center">
       <p className="font-heading text-xl mb-2" style={{ color: "#F4ECDC" }}>Jess Cousin</p>
       <p className="font-body text-xs" style={{ color: "rgba(244,236,220,0.4)" }}>© {new Date().getFullYear()} Jess Cousin. All rights reserved.</p>
-      <p className="font-body text-xs mt-1" style={{ color: "rgba(244,236,220,0.4)" }}>Portfolio includes personal and non-commissioned content created independently.</p>
     </div>
 
     <button
