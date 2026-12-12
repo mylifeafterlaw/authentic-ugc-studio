@@ -87,100 +87,6 @@ type Category = {
 // Each tile has a real poster still + lazy-loaded video for fast mobile loading.
 const allCategories: Category[] = [
   {
-    id: "beauty-skincare",
-    name: "Beauty & Skincare",
-    tiles: [
-      {
-        subject: "Skincare",
-        format: "Hook-led · voiceover and B-roll",
-        videoUrl: centellaAmpoule,
-        tags: ["Hook-led", "Voiceover", "B-roll"],
-      },
-      {
-        subject: "Haircare",
-        format: "Before and after · B-roll and voiceover · hook-led",
-        poster: hairProductPoster,
-        videoUrl: hairProductVideo,
-        tags: ["Before and after", "B-roll", "Voiceover", "Hook-led"],
-      },
-      {
-        subject: "Skincare",
-        format:
-          "Talking-to-camera with B-roll · natural product integration · hook-led",
-        poster: livingBeautifulPoster,
-        videoUrl: livingBeautifulVideo,
-        tags: ["Talking-to-camera", "B-roll", "Hook-led"],
-      },
-      {
-        subject: "Skincare",
-        format:
-          "Talking-to-camera · before and after with overlays · series-style",
-        poster: skinUsedPoster,
-        videoUrl: skinUsedVideo,
-        tags: ["Talking-to-camera", "Before and after"],
-      },
-      // HIDDEN until the "Aesthetic pour" source clip is supplied (productVideo5
-      // import above). Final section TBC with Jess. To restore: uncomment.
-      // {
-      //   subject: "Aesthetic pour · full process",
-      //   format: "Quick-cut B-roll · text overlays · no voiceover",
-      //   poster: productVideo5Poster,
-      //   videoUrl: productVideo5,
-      // },
-    ],
-  },
-  {
-    id: "health-supplements",
-    name: "Health & Supplements",
-    tiles: [
-      {
-        // Caption is provisional — Jess supplies final wording.
-        subject: "Water bottle",
-        format: "Hook-led · talking-to-camera and B-roll",
-        poster: waterbottleTestPoster,
-        videoUrl: waterbottleTest,
-        tags: ["Hook-led", "Talking-to-camera", "B-roll"],
-      },
-      {
-        subject: "Collagen",
-        format: "Talking-to-camera with B-roll · unflavoured powder, mixed on camera",
-        poster: creatineTtcPoster,
-        videoUrl: creatineTtc,
-        tags: ["Talking-to-camera", "B-roll"],
-      },
-      {
-        subject: "Hume Health",
-        featured: true,
-        format: "Hook-led · talking-to-camera · ad-style CTA",
-        poster: humeBand2Hook3Poster,
-        videoUrl: humeBand2Hook3,
-        tags: ["Talking-to-camera", "Hook-led", "Hook variations"],
-        // A = the live hook (matches the approved thumbnail); B-D = Hooks 1, 2, 4.
-        hooks: [
-          { label: "A", video: humeBand2Hook3, preview: r2("hume-band2-hook3-preview.mp4") },
-          { label: "B", video: r2("hume-band2-hook1.mp4"), preview: r2("hume-band2-hook1-preview.mp4") },
-          { label: "C", video: r2("hume-band2-hook2.mp4"), preview: r2("hume-band2-hook2-preview.mp4") },
-          { label: "D", video: r2("hume-band2-hook4.mp4"), preview: r2("hume-band2-hook4-preview.mp4") },
-        ],
-      },
-      {
-        subject: "Collagen",
-        format: "ASMR · wide frame · sound on, no voiceover",
-        poster: creatineAsmrPoster,
-        videoUrl: creatineAsmr,
-        tags: ["ASMR"],
-      },
-      {
-        subject: "Water bottle",
-        format: "Hook-led · talking-to-camera and B-roll",
-        poster: productTripleHookPoster,
-        videoUrl: productTripleHookVideo,
-        tags: ["Hook-led", "Talking-to-camera", "B-roll"],
-      },
-    ],
-  },
-
-  {
     id: "tech-apps",
     name: "Tech & Apps",
     tiles: [
@@ -247,6 +153,56 @@ const allCategories: Category[] = [
     ],
   },
   {
+    id: "health-supplements",
+    name: "Health & Supplements",
+    tiles: [
+      {
+        // Caption is provisional — Jess supplies final wording.
+        subject: "Water bottle",
+        format: "Hook-led · talking-to-camera and B-roll",
+        poster: waterbottleTestPoster,
+        videoUrl: waterbottleTest,
+        tags: ["Hook-led", "Talking-to-camera", "B-roll"],
+      },
+      {
+        subject: "Collagen",
+        format: "Talking-to-camera with B-roll · unflavoured powder, mixed on camera",
+        poster: creatineTtcPoster,
+        videoUrl: creatineTtc,
+        tags: ["Talking-to-camera", "B-roll"],
+      },
+      {
+        subject: "Hume Health",
+        featured: true,
+        format: "Hook-led · talking-to-camera · ad-style CTA",
+        poster: humeBand2Hook3Poster,
+        videoUrl: humeBand2Hook3,
+        tags: ["Talking-to-camera", "Hook-led", "Hook variations"],
+        // A = the live hook (matches the approved thumbnail); B-D = Hooks 1, 2, 4.
+        hooks: [
+          { label: "A", video: humeBand2Hook3, preview: r2("hume-band2-hook3-preview.mp4") },
+          { label: "B", video: r2("hume-band2-hook1.mp4"), preview: r2("hume-band2-hook1-preview.mp4") },
+          { label: "C", video: r2("hume-band2-hook2.mp4"), preview: r2("hume-band2-hook2-preview.mp4") },
+          { label: "D", video: r2("hume-band2-hook4.mp4"), preview: r2("hume-band2-hook4-preview.mp4") },
+        ],
+      },
+      {
+        subject: "Collagen",
+        format: "ASMR · wide frame · sound on, no voiceover",
+        poster: creatineAsmrPoster,
+        videoUrl: creatineAsmr,
+        tags: ["ASMR"],
+      },
+      {
+        subject: "Water bottle",
+        format: "Hook-led · talking-to-camera and B-roll",
+        poster: productTripleHookPoster,
+        videoUrl: productTripleHookVideo,
+        tags: ["Hook-led", "Talking-to-camera", "B-roll"],
+      },
+    ],
+  },
+  {
     id: "accommodation",
     name: "Travel",
     tiles: [
@@ -285,6 +241,49 @@ const allCategories: Category[] = [
         videoUrl: singaporeZooVideo,
         tags: ["B-roll", "Voiceover"],
       },
+    ],
+  },
+  {
+    id: "beauty-skincare",
+    name: "Beauty & Skincare",
+    tiles: [
+      {
+        subject: "Skincare",
+        format: "Hook-led · voiceover and B-roll",
+        videoUrl: centellaAmpoule,
+        tags: ["Hook-led", "Voiceover", "B-roll"],
+      },
+      {
+        subject: "Haircare",
+        format: "Before and after · B-roll and voiceover · hook-led",
+        poster: hairProductPoster,
+        videoUrl: hairProductVideo,
+        tags: ["Before and after", "B-roll", "Voiceover", "Hook-led"],
+      },
+      {
+        subject: "Skincare",
+        format:
+          "Talking-to-camera with B-roll · natural product integration · hook-led",
+        poster: livingBeautifulPoster,
+        videoUrl: livingBeautifulVideo,
+        tags: ["Talking-to-camera", "B-roll", "Hook-led"],
+      },
+      {
+        subject: "Skincare",
+        format:
+          "Talking-to-camera · before and after with overlays · series-style",
+        poster: skinUsedPoster,
+        videoUrl: skinUsedVideo,
+        tags: ["Talking-to-camera", "Before and after"],
+      },
+      // HIDDEN until the "Aesthetic pour" source clip is supplied (productVideo5
+      // import above). Final section TBC with Jess. To restore: uncomment.
+      // {
+      //   subject: "Aesthetic pour · full process",
+      //   format: "Quick-cut B-roll · text overlays · no voiceover",
+      //   poster: productVideo5Poster,
+      //   videoUrl: productVideo5,
+      // },
     ],
   },
   {

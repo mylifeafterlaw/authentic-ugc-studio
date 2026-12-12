@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 
-import { Play, ChevronDown, ArrowRight } from "lucide-react";
+import { Play, ChevronDown, ArrowRight, ArrowLeft } from "lucide-react";
 import { trackClick } from "@/lib/analytics";
 import BrandWatermark from "@/components/BrandWatermark";
 import humePoster from "@/assets/thumbs/08-dark.jpg";
@@ -78,6 +78,8 @@ const HeroSection = () => {
   const feat = FEATURED[featIdx];
   const nextIdx = (featIdx + 1) % FEATURED.length;
   const next = FEATURED[nextIdx];
+  const prevIdx = (featIdx - 1 + FEATURED.length) % FEATURED.length;
+  const prev = FEATURED[prevIdx];
   const hook = feat.hooks[hookIdx];
 
   // Until the visitor touches anything in the hero, the featured clients
@@ -224,6 +226,31 @@ const HeroSection = () => {
               className="absolute left-1 top-3 bottom-3 w-px"
               style={{ background: "linear-gradient(to bottom, rgba(244,236,220,0.5), transparent)" }}
             />
+            {/* Label + progress: makes it clear there are more reviews to flick through */}
+            <div className="flex items-center gap-3 mb-2.5">
+              <span className="font-body text-[0.65rem] font-semibold uppercase tracking-[0.2em]" style={{ color: "rgba(244,236,220,0.75)" }}>
+                Client reviews
+              </span>
+              <div className="flex items-center gap-1.5">
+                {FEATURED.map((f, i) => (
+                  <button
+                    key={f.name}
+                    type="button"
+                    onClick={() => pickFeat(i)}
+                    aria-label={`Review from ${f.name}`}
+                    aria-current={i === featIdx}
+                    className="h-1.5 rounded-full transition-all"
+                    style={{
+                      width: i === featIdx ? 26 : 6,
+                      background: i === featIdx ? "#F2B8B5" : "rgba(244,236,220,0.35)",
+                    }}
+                  />
+                ))}
+              </div>
+              <span className="font-body text-[0.65rem] font-medium" style={{ color: "rgba(244,236,220,0.6)" }}>
+                {featIdx + 1} of {FEATURED.length}
+              </span>
+            </div>
             {/* The review follows the featured video that's selected */}
             <div className="flex items-center gap-4">
             <motion.div key={feat.name} className="flex-1" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
@@ -239,8 +266,8 @@ const HeroSection = () => {
               type="button"
               onClick={() => pickFeat((featIdx + 1) % FEATURED.length)}
               aria-label="Next client review and video"
-              className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors hover:bg-[#F4ECDC] hover:text-[#5C1220]"
-              style={{ border: "1px solid rgba(244,236,220,0.55)", color: "#F4ECDC" }}
+              className="shrink-0 w-10 h-10 rounded-full flex items-center justify-center transition-colors hover:bg-[#F2B8B5]"
+              style={{ background: "#F4ECDC", color: "#5C1220" }}
             >
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -257,29 +284,43 @@ const HeroSection = () => {
           className="order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center relative flex flex-col items-center justify-center"
         >
           <div className="relative">
-          {/* Back card: the next featured video, tucked behind and peeking out
-              to the right. Clicking it brings it to the front. */}
-          <div className="hidden sm:block absolute right-0 top-1/2 -translate-y-1/2 translate-x-[58%] lg:translate-x-[64%] w-[190px] lg:w-[220px] z-0">
+          {/* Back cards: the other two featured videos fan out behind the
+              front phone, one each side. Clicking one brings it to the front. */}
+          {[
+            { f: prev, idx: prevIdx, side: "left" as const },
+            { f: next, idx: nextIdx, side: "right" as const },
+          ].map(({ f, idx, side }) => (
+          <div
+            key={side}
+            className={`hidden sm:block absolute top-1/2 -translate-y-1/2 w-[160px] lg:w-[185px] z-0 ${
+              side === "right"
+                ? "right-0 translate-x-[68%] lg:translate-x-[76%]"
+                : "left-0 -translate-x-[68%] lg:-translate-x-[76%]"
+            }`}
+          >
           <motion.button
-            key={`back-${next.name}`}
+            key={`back-${side}-${f.name}`}
             type="button"
-            onClick={() => pickFeat(nextIdx)}
-            aria-label={`Show the ${next.name} video`}
-            initial={{ opacity: 0, x: -40, rotate: 0 }}
-            animate={{ opacity: 1, x: 0, rotate: 6 }}
+            onClick={() => pickFeat(idx)}
+            aria-label={`Show the ${f.name} video`}
+            initial={{ opacity: 0, x: side === "right" ? -40 : 40, rotate: 0 }}
+            animate={{ opacity: 1, x: 0, rotate: side === "right" ? 6 : -6 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="group/back relative block w-full aspect-[9/19] rounded-[1.8rem] overflow-hidden shadow-[0_30px_60px_-24px_rgba(0,0,0,0.7)] ring-1 ring-[#F4ECDC]/15"
           >
             <img
-              src={next.poster}
+              src={f.poster}
               alt=""
               className="w-full h-full object-cover brightness-[0.62] transition-[filter] duration-300 group-hover/back:brightness-90"
             />
-            <span className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 font-body text-xs font-semibold text-[#5C1220] bg-[#F4ECDC] px-3 py-1.5 rounded-full shadow-soft">
-              {next.name} <ArrowRight className="w-3.5 h-3.5" />
+            <span className={`absolute bottom-4 ${side === "right" ? "right-2.5" : "left-2.5"} inline-flex items-center gap-1 font-body text-[0.65rem] font-medium text-[#F4ECDC]/90 bg-[#2E1419]/45 backdrop-blur-sm px-2.5 py-1 rounded-full transition-colors group-hover/back:bg-[#2E1419]/70`}>
+              {side === "left" && <ArrowLeft className="w-3 h-3" />}
+              {f.name}
+              {side === "right" && <ArrowRight className="w-3 h-3" />}
             </span>
           </motion.button>
           </div>
+          ))}
 
           {/* Frameless video — no heavy bezel; soft shadow grounds it */}
           <div
@@ -381,8 +422,7 @@ const HeroSection = () => {
           {/* Featured picker: choose the video, then the hook */}
           <div className="relative z-20 mt-5 flex flex-col items-center gap-2.5">
             <div
-              className="flex items-center gap-1 p-1 rounded-full"
-              style={{ background: "rgba(244,236,220,0.1)" }}
+              className="flex items-center gap-5"
               role="tablist"
               aria-label="Featured videos"
             >
@@ -395,8 +435,12 @@ const HeroSection = () => {
                     role="tab"
                     aria-selected={on}
                     onClick={() => pickFeat(i)}
-                    className="font-body text-xs font-semibold px-3.5 py-1.5 rounded-full transition-colors"
-                    style={on ? { background: "#F4ECDC", color: "#5C1220" } : { color: "rgba(244,236,220,0.8)" }}
+                    className={`font-body text-xs py-1 border-b-[1.5px] transition-colors ${on ? "font-semibold" : "font-medium hover:!text-[#F4ECDC]"}`}
+                    style={
+                      on
+                        ? { color: "#F4ECDC", borderColor: "#F2B8B5" }
+                        : { color: "rgba(244,236,220,0.5)", borderColor: "transparent" }
+                    }
                   >
                     {f.name}
                   </button>
