@@ -103,4 +103,23 @@
   .shadow-elevated {
     box-shadow: var(--shadow-elevated);
   }
+  /* Champagne metal, matching the 3D phone frames (design/3d/phone.py), with
+     a slow sheen travelling across it. Used for the hero's small accents. */
+  .champagne {
+    background-image: linear-gradient(100deg, #b38f73 0%, #f4e3d3 28%, #d6b79e 46%, #fbefe3 62%, #c29d80 80%, #e9d3bf 100%);
+    background-size: 220% 100%;
+    animation: champagne-sheen 7s ease-in-out infinite;
+  }
+  .champagne-underline {
+    border-image: linear-gradient(90deg, #b38f73, #f4e3d3 50%, #b38f73) 1;
+  }
+}
+
+@keyframes champagne-sheen {
+  0%, 100% { background-position: 0% 0; }
+  50% { background-position: 100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .champagne { animation: none; }
 }

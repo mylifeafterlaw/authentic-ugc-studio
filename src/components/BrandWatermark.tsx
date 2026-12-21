@@ -45,7 +45,10 @@ const BrandWatermark = ({ className = "" }: { className?: string }) => (
           left: `${m.l}%`,
           top: `${m.t}%`,
           width: `${m.s}vw`,
-          transform: `rotate(${m.r}deg)`,
+          // Depth: --hero-mx/--hero-my (-1..1, set by the hero from the
+          // cursor) drift each mark by an amount scaled to its size, so the
+          // big lead mark feels nearest. Unset elsewhere, so no movement.
+          transform: `translate3d(calc(var(--hero-mx, 0) * ${(-m.s * 0.5).toFixed(1)}px), calc(var(--hero-my, 0) * ${(-m.s * 0.35).toFixed(1)}px), 0) rotate(${m.r}deg)`,
           opacity: m.o,
         }}
       />
