@@ -8,29 +8,11 @@ import humePoster from "@/assets/thumbs/08-dark.jpg";
 import evolvePoster from "@/assets/thumbs/30-dark.jpg";
 import issaPoster from "@/assets/thumbs/34-dark.jpg";
 import { r2 } from "@/lib/media";
+import { can3D, force3D, markSlow3D } from "@/lib/webgl";
 
 // three.js is only downloaded on desktop, when the 3D phone is used.
 const Phone3D = lazy(() => import("@/components/Phone3D"));
 const DESKTOP_3D = "(min-width: 1280px) and (prefers-reduced-motion: no-preference)";
-// Real (GPU) WebGL only: failIfMajorPerformanceCaveat refuses software
-// rendering (e.g. Windows' Basic Render Driver), where 3D runs at a few frames
-// a second and drags the whole page. Those visitors get the flat cards.
-const hasFastWebGL = () => {
-  try {
-    const c = document.createElement("canvas");
-    const opts = { failIfMajorPerformanceCaveat: true };
-    return !!(c.getContext("webgl2", opts) || c.getContext("webgl", opts));
-  } catch {
-    return false;
-  }
-};
-// Set when the 3D turned out too slow on this browser, so later visits in the
-// same session go straight to the flat cards.
-const SLOW_KEY = "hero3d-slow";
-// "?3d=force" skips both checks (for testing on machines without a GPU).
-const force3D = () => new URLSearchParams(window.location.search).get("3d") === "force";
-
-
 // Featured videos. The first hook of the first video loops silently on load
 // (preview = the hook only, under 1 MB); brands pick a video and a hook, and
 // "Watch with sound" plays the full version of whatever is selected.
@@ -112,14 +94,13 @@ const HeroSection = () => {
   // Phone3D reports a low frame rate: switch to the flat cards for good.
   const markSlow = useCallback(() => {
     if (force3D()) return;
-    sessionStorage.setItem(SLOW_KEY, "1");
+    markSlow3D();
     setUse3D(false);
     setReady3D(false);
   }, []);
   useEffect(() => {
     const mq = window.matchMedia(DESKTOP_3D);
-    const forced = force3D();
-    const gl = forced || (hasFastWebGL() && sessionStorage.getItem(SLOW_KEY) !== "1");
+    const gl = can3D();
     const update = () => {
       const on = gl && mq.matches;
       setUse3D(on);

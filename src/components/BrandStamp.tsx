@@ -1,3 +1,5 @@
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { can3D, force3D, markSlow3D } from "@/lib/webgl";
 import markCream from "@/assets/jc-line-cream.png";
 import markInk from "@/assets/jc-line-ink.png";
 
@@ -61,27 +63,85 @@ export const StampSVG = ({
   );
 };
 
+// 3D seal size relative to the line stamp. Kept small: the Contact headline sits
+// close under the seam.
+const sealScale = () => (window.matchMedia("(max-width: 1023px)").matches ? 0.82 : 0.92);
+
+// The 3D wax version (three.js) is only downloaded when it will be used.
+const WaxSeal3D = lazy(() => import("@/components/WaxSeal3D"));
+
 /**
  * Seam seal: the stamp straddling the join between a cream band above and an
- * oxblood band below. Rendered twice and clipped at the midline so each half
- * carries the ink that contrasts its own background — one mark, two colours,
- * like a wax seal pressed across the divide.
+ * oxblood band below.
+ *
+ * Flat version: rendered twice and clipped at the midline so each half carries
+ * the ink that contrasts its own background — one mark, two colours, like a
+ * wax seal pressed across the divide.
+ *
+ * 3D version (devices with a real GPU, motion allowed): a Blender-modelled
+ * oxblood wax seal with the same mark and words pressed in, which drops onto
+ * the seam as it scrolls into view. Loaded as the seam comes near; the flat
+ * stamp shows until it is ready.
  */
-const BrandStamp = ({ size = 132 }: { size?: number }) => (
-  <div
-    className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-20"
-    style={{ top: 0, width: size, height: size }}
-    aria-hidden
-  >
-    {/* upper half sits on cream -> oxblood ink */}
-    <div className="absolute inset-0" style={{ clipPath: "inset(0 0 50% 0)" }}>
-      <StampSVG ink="ink" size={size} />
+const BrandStamp = ({ size = 132 }: { size?: number }) => {
+  const slot = useRef<HTMLDivElement>(null);
+  const [use3D, setUse3D] = useState(false);
+  const [ready, setReady] = useState(false);
+  const markReady = useCallback(() => setReady(true), []);
+  const markSlow = useCallback(() => {
+    if (force3D()) return;
+    markSlow3D();
+    setUse3D(false);
+    setReady(false);
+  }, []);
+
+  useEffect(() => {
+    const el = slot.current;
+    if (!el || !can3D()) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setUse3D(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={slot}
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2 -translate-y-1/2 z-20"
+      style={{ top: 0, width: size, height: size }}
+      aria-hidden
+    >
+      {use3D && (
+        <Suspense fallback={null}>
+          <WaxSeal3D
+            diameter={Math.round(size * sealScale())}
+            anchor={slot}
+            onReady={markReady}
+            onSlow={markSlow}
+          />
+        </Suspense>
+      )}
+      {!ready && (
+        <>
+          {/* upper half sits on cream -> oxblood ink */}
+          <div className="absolute inset-0" style={{ clipPath: "inset(0 0 50% 0)" }}>
+            <StampSVG ink="ink" size={size} />
+          </div>
+          {/* lower half sits on oxblood -> cream ink */}
+          <div className="absolute inset-0" style={{ clipPath: "inset(50% 0 0 0)" }}>
+            <StampSVG ink="cream" size={size} />
+          </div>
+        </>
+      )}
     </div>
-    {/* lower half sits on oxblood -> cream ink */}
-    <div className="absolute inset-0" style={{ clipPath: "inset(50% 0 0 0)" }}>
-      <StampSVG ink="cream" size={size} />
-    </div>
-  </div>
-);
+  );
+};
 
 export default BrandStamp;
