@@ -72,6 +72,31 @@ const BEHIND_DIP = 1.1;
 const DIM = 0.62;
 const DIM_HOVER = 0.9;
 
+// Shade at the foot of the side phones, so the client name reads on any poster.
+// Drawn in WebGL (not HTML) so the front phone covers it properly.
+function footShade() {
+  const c = document.createElement("canvas");
+  c.width = 4;
+  c.height = 256;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createLinearGradient(0, 256, 0, 0);
+  g.addColorStop(0, "rgba(46,20,25,0.85)");
+  g.addColorStop(0.14, "rgba(46,20,25,0.5)");
+  g.addColorStop(0.3, "rgba(46,20,25,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// The CSS transform that lays a card-sized HTML element on a phone's glass.
+// CSS has y pointing down: y moves and X/Z rotations flip sign.
+const glassTransform = (g: THREE.Group) =>
+  `translate3d(${(g.position.x * PX_PER_UNIT).toFixed(2)}px, ${(-g.position.y * PX_PER_UNIT).toFixed(2)}px, ${(g.position.z * PX_PER_UNIT).toFixed(2)}px) ` +
+  `rotateX(${(-g.rotation.x).toFixed(4)}rad) rotateY(${g.rotation.y.toFixed(4)}rad) rotateZ(${(-g.rotation.z).toFixed(4)}rad) ` +
+  `scale(${g.scale.x.toFixed(4)}) translateZ(${(SCREEN_Z * PX_PER_UNIT).toFixed(2)}px) scale(${SCREEN_SCALE.toFixed(4)})`;
+
 function roundedScreen() {
   const { w, h, r } = SCREEN;
   const s = new THREE.Shape();
@@ -116,16 +141,20 @@ type Props = {
   hover: "left" | "right" | null;
   /** Face the visitor squarely (e.g. while a video plays with controls). */
   flat: boolean;
+  /** Start in place, without the swing-in (the opening's phone just landed here). */
+  settled: boolean;
   /** The card slot: the fan is centred on it, the front phone turns from its centre. */
   anchor: React.RefObject<HTMLElement>;
   /** The HTML screen inside the slot, moved with the front phone. */
   screen: React.RefObject<HTMLElement>;
+  /** Name plates, one per video in order, each moved with its phone. */
+  labels: React.RefObject<(HTMLElement | null)[]>;
   onReady: () => void;
   /** Called once if the 3D runs too slowly here (the hero then goes flat). */
   onSlow: () => void;
 };
 
-function Fan({ posters, active, hover, flat, anchor, screen, onReady, onSlow }: Props) {
+function Fan({ posters, active, hover, flat, settled, anchor, screen, labels, onReady, onSlow }: Props) {
   const { scene } = useGLTF(MODEL);
   const textures = useTexture(posters);
   const bodies = useMemo(() => posters.map(() => scene.clone(true)), [scene, posters]);
@@ -138,13 +167,26 @@ function Fan({ posters, active, hover, flat, anchor, screen, onReady, onSlow }: 
       }),
     [textures],
   );
+  const shades = useMemo(() => {
+    const map = footShade();
+    return posters.map(() => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+  }, [posters]);
   const groups = useRef<(THREE.Group | null)[]>([]);
   const n = posters.length;
   // Load-in poses, fixed at first render (so later renders never reset them):
   // the front phone swings round, the side phones fan out from behind it.
   const [starts] = useState(() =>
     posters.map((_, i) => {
-      const front = roleOf(i, active, n) === "front";
+      const role = roleOf(i, active, n);
+      if (settled) {
+        const p = POSES[role];
+        return {
+          position: [p.x, p.y, p.z] as [number, number, number],
+          rotation: [p.rx, p.ry, p.rz] as [number, number, number],
+          scale: p.s,
+        };
+      }
+      const front = role === "front";
       return {
         position: [0, -0.25, front ? 0 : -0.4] as [number, number, number],
         rotation: [0.1, front ? -0.85 : 0, 0] as [number, number, number],
@@ -253,15 +295,22 @@ function Fan({ posters, active, hover, flat, anchor, screen, onReady, onSlow }: 
       const c = materials[i].color;
       c.setScalar(damp(c.r, lit, 8, d));
 
+      // Name and shade: gone while the phone moves, back once it's at the side.
+      const gap = Math.abs(g.position.x - p.x) + Math.abs(g.position.z - p.z) + Math.abs(g.scale.x - p.s);
+      const named = role !== "front" && gap < 0.12;
+      shades[i].opacity = damp(shades[i].opacity, role === "front" ? 0 : 1, 8, d);
+      const label = labels.current?.[i];
+      if (label) {
+        label.style.transform = glassTransform(g);
+        label.style.transition = named ? "opacity 0.3s ease-out" : "none";
+        label.style.opacity = named ? (hover === role ? "1" : "0.9") : "0";
+      }
+
       if (role === "front") {
-        frontGap = Math.abs(g.position.x - p.x) + Math.abs(g.position.z - p.z) + Math.abs(g.scale.x - p.s);
+        frontGap = gap;
         const el = screen.current;
         if (el) {
-          // CSS has y pointing down: y moves and X/Z rotations flip sign.
-          el.style.transform =
-            `translate3d(${(g.position.x * PX_PER_UNIT).toFixed(2)}px, ${(-g.position.y * PX_PER_UNIT).toFixed(2)}px, ${(g.position.z * PX_PER_UNIT).toFixed(2)}px) ` +
-            `rotateX(${(-g.rotation.x).toFixed(4)}rad) rotateY(${g.rotation.y.toFixed(4)}rad) rotateZ(${(-g.rotation.z).toFixed(4)}rad) ` +
-            `scale(${g.scale.x.toFixed(4)}) translateZ(${(SCREEN_Z * PX_PER_UNIT).toFixed(2)}px) scale(${SCREEN_SCALE.toFixed(4)})`;
+          el.style.transform = glassTransform(g);
           // Glare slides across the glass as the phone turns.
           const glare = el.querySelector<HTMLElement>("[data-glare]");
           if (glare) {
@@ -302,6 +351,7 @@ function Fan({ posters, active, hover, flat, anchor, screen, onReady, onSlow }: 
           >
             <primitive object={body} />
             <mesh geometry={screenGeo} material={materials[i]} position={[0, 0, SCREEN_Z - 0.0002]} />
+            <mesh geometry={screenGeo} material={shades[i]} position={[0, 0, SCREEN_Z + 0.002]} />
           </group>
         );
       })}

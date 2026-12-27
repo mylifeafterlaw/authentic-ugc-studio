@@ -28,9 +28,9 @@ const SVG_DESIGN_R = 88; // ...and in StampSVG's 200-unit viewBox
 const LETTER = 15.5;
 const TRACK = 2.8;
 
-// Canvas around the seal: tall enough for the hand stamp above it, and no wider
-// than a small phone.
-const CANVAS_W = 320;
+// Canvas around the seal: room for the hand stamp to swing in and out, but never
+// wider than the page.
+const CANVAS_W = Math.min(480, document.documentElement.clientWidth);
 const CANVAS_H = 500;
 const FOV = 30;
 const WAX = "#6c101e";

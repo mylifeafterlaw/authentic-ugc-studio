@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { trackClick } from "@/lib/analytics";
 import jcMark from "@/assets/jc-mark.png";
 import { Link } from "react-router-dom";
+import type { OpeningStage } from "@/lib/morph";
 
 const navLinks = [
   { label: "Portfolio", href: "#portfolio" },
@@ -13,7 +14,9 @@ const navLinks = [
   { label: "Contact", href: "#contact" },
 ];
 
-const Navbar = () => {
+const Navbar = ({ opening = "done" }: { opening?: OpeningStage }) => {
+  // Eases in with the rest of the hero once the opening has landed.
+  const waiting = ["loading", "playing", "flying"].includes(opening);
   const [scrolled, setScrolled] = useState(false);
   // The script name in the hero "moves up" into the bar once it scrolls
   // underneath it.
@@ -38,13 +41,13 @@ const Navbar = () => {
 
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all ${opening === "done" ? "duration-300" : "duration-700"} ${waiting ? "-translate-y-2 opacity-[0.001]" : ""} ${
         scrolled
           ? "bg-background/90 backdrop-blur-md shadow-soft py-3"
           : "bg-transparent py-5"
       }`}
     >
-      <div className="container relative flex items-center justify-between">
+      <div className="container xl:max-w-[clamp(1200px,85.2vw,1640px)] relative flex items-center justify-between">
         <button
           onClick={() => handleClick("#hero")}
           aria-label="Back to top"

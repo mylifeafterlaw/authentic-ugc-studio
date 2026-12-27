@@ -1,14 +1,22 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
-import { Play, ChevronDown, ArrowRight, ArrowLeft } from "lucide-react";
+import { Play, ChevronDown, ArrowRight } from "lucide-react";
 import { trackClick } from "@/lib/analytics";
 import BrandWatermark from "@/components/BrandWatermark";
-import humePoster from "@/assets/thumbs/08-dark.jpg";
+// Copies with the wooden box above Jess's head retouched out: at the top of a
+// phone it looks like a crooked notch.
+import humePoster from "@/assets/hero/hume-cover.jpg";
+import humePreviewA from "@/assets/hero/hume-hook-a-preview.mp4";
+import humePreviewB from "@/assets/hero/hume-hook-b-preview.mp4";
+import humePreviewC from "@/assets/hero/hume-hook-c-preview.mp4";
+import humePreviewD from "@/assets/hero/hume-hook-d-preview.mp4";
 import evolvePoster from "@/assets/thumbs/30-dark.jpg";
 import issaPoster from "@/assets/thumbs/34-dark.jpg";
 import { r2 } from "@/lib/media";
 import { can3D, force3D, markSlow3D } from "@/lib/webgl";
+import { HERO_BACKGROUND, type OpeningStage } from "@/lib/morph";
+import openingFirst from "@/assets/morph/opening-first.webp";
 
 // three.js is only downloaded on desktop, when the 3D phone is used.
 const Phone3D = lazy(() => import("@/components/Phone3D"));
@@ -30,10 +38,10 @@ const FEATURED: { name: string; poster: string; hooks: Hook[]; review: Review }[
       role: "Marketing Coordinator, Hume Health",
     },
     hooks: [
-      { label: "A", video: r2("hume-band2-hook3.mp4"), preview: r2("hume-band2-hook3-preview.mp4") },
-      { label: "B", video: r2("hume-band2-hook1.mp4"), preview: r2("hume-band2-hook1-preview.mp4") },
-      { label: "C", video: r2("hume-band2-hook2.mp4"), preview: r2("hume-band2-hook2-preview.mp4") },
-      { label: "D", video: r2("hume-band2-hook4.mp4"), preview: r2("hume-band2-hook4-preview.mp4") },
+      { label: "A", video: r2("hume-band2-hook3.mp4"), preview: humePreviewA },
+      { label: "B", video: r2("hume-band2-hook1.mp4"), preview: humePreviewB },
+      { label: "C", video: r2("hume-band2-hook2.mp4"), preview: humePreviewC },
+      { label: "D", video: r2("hume-band2-hook4.mp4"), preview: humePreviewD },
     ],
   },
   {
@@ -68,7 +76,27 @@ const FEATURED: { name: string; poster: string; hooks: Hook[]; review: Review }[
 // Posters for the 3D phones, in FEATURED order.
 const POSTERS = FEATURED.map((f) => f.poster);
 
-const HeroSection = () => {
+type Props = {
+  /** How far the opening that covers the hero has got. */
+  opening?: OpeningStage;
+};
+
+// A side phone's name: plain text centred in the strip of the phone that shows
+// past the front one, so it never runs under or over it. `hidden` is how much
+// of the side phone's width the front one covers.
+const SideName = ({ name, side, hidden, className }: { name: string; side: "left" | "right"; hidden: string; className: string }) => (
+  <span
+    className={`absolute text-center whitespace-nowrap font-body font-medium text-[#F4ECDC] ${className}`}
+    style={side === "right" ? { left: hidden, right: 0 } : { left: 0, right: hidden }}
+  >
+    {name}
+  </span>
+);
+
+// The look of the 3D phones' edge, for the flat cards.
+const PHONE_FRAME = "0 0 0 5px #150b0d, 0 0 0 6.5px #c9a184, 0 42px 72px -24px rgba(0,0,0,0.62)";
+
+const HeroSection = ({ opening = "done" }: Props) => {
   const [playing, setPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [featIdx, setFeatIdx] = useState(0);
@@ -79,6 +107,32 @@ const HeroSection = () => {
   // Nothing plays on load: the poster shows until a hook is hovered or tapped,
   // then that hook loops silently.
   const [previewing, setPreviewing] = useState(false);
+  // The opening's phone films our first hook: Opening starts this video and
+  // draws it on the phone it flies in, so it plays on here without a break. The
+  // buttons ease in once the hook has finished, or as soon as it is hovered.
+  const [arriving, setArriving] = useState(false);
+  const [landed, setLanded] = useState(false);
+  const [intro] = useState(opening !== "done");
+  const waiting = opening === "loading" || opening === "playing" || opening === "flying";
+  useEffect(() => {
+    if (opening === "playing") setArriving(true);
+    if (opening === "landed") setLanded(true);
+    if (opening === "skipped") setArriving(false);
+  }, [opening]);
+  useEffect(() => {
+    if (!arriving || !landed) return;
+    const t = setTimeout(() => setArriving(false), 5000); // if autoplay is refused
+    return () => clearTimeout(t);
+  }, [arriving, landed]);
+  // After the opening, the rest of the hero eases in piece by piece.
+  // (0.001, not 0: the browser then draws it all under the opening, not in one
+  // go at the landing.) What sits above the headline comes down to it.
+  const easeIn = (delay: number, from = 16) =>
+    intro && {
+      initial: { opacity: 0.001, y: from },
+      animate: waiting ? { opacity: 0.001, y: from } : { opacity: 1, y: 0 },
+      transition: { duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] as const },
+    };
   // Respect reduced-motion: no silent preview loop, just the poster.
   const [loopOk, setLoopOk] = useState(true);
   useEffect(() => {
@@ -87,6 +141,7 @@ const HeroSection = () => {
   // 3D phone on wide screens with motion allowed and WebGL available.
   const slotRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
+  const labelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [hoverSide, setHoverSide] = useState<"left" | "right" | null>(null);
   const [use3D, setUse3D] = useState(false);
   const [ready3D, setReady3D] = useState(false);
@@ -102,14 +157,14 @@ const HeroSection = () => {
     const mq = window.matchMedia(DESKTOP_3D);
     const gl = can3D();
     const update = () => {
-      const on = gl && mq.matches;
+      const on = gl && mq.matches && opening === "done"; // 3D waits: loading it would make the opening stutter
       setUse3D(on);
       if (!on) setReady3D(false);
     };
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
-  }, []);
+  }, [opening]);
   const feat = FEATURED[featIdx];
   const nextIdx = (featIdx + 1) % FEATURED.length;
   const next = FEATURED[nextIdx];
@@ -124,14 +179,14 @@ const HeroSection = () => {
   // Hovering the review or the video pauses the rotation (without stopping it).
   const [hovering, setHovering] = useState(false);
   useEffect(() => {
-    if (touched || hovering || playing || previewing || !loopOk) return;
+    if (touched || hovering || playing || previewing || arriving || opening !== "done" || !loopOk) return;
     const t = setInterval(() => {
       setDir(1);
       setFeatIdx((i) => (i + 1) % FEATURED.length);
       setHookIdx(0);
     }, 6000);
     return () => clearInterval(t);
-  }, [touched, hovering, playing, previewing, loopOk]);
+  }, [touched, hovering, playing, previewing, arriving, opening, loopOk]);
 
   const playFull = () => requestAnimationFrame(() => videoRef.current?.play().catch(() => {}));
   const pickFeat = (i: number) => {
@@ -141,6 +196,7 @@ const HeroSection = () => {
     setDir(i === (featIdx + 1) % FEATURED.length ? 1 : -1);
     setFeatIdx(i);
     setHookIdx(0);
+    setArriving(false);
     setPreviewing(false);
     if (playing) playFull();
   };
@@ -192,6 +248,8 @@ const HeroSection = () => {
     requestAnimationFrame(() => videoRef.current?.play().catch(() => {}));
   };
 
+  const controls = `transition-opacity duration-500 ${arriving && !hovering && !previewing ? "opacity-0 focus-within:opacity-100 focus-visible:opacity-100" : intro && !hovering && !previewing ? "delay-300" : ""}`;
+
   // The front video screen. In the flat card, or on desktop laid over the 3D
   // phone's glass, which tilts it in step with the phone.
   const screen = (
@@ -219,23 +277,30 @@ const HeroSection = () => {
             alt={`${feat.name} video by Jess Cousin`}
             className="absolute inset-0 w-full h-full object-cover"
           />
-          {loopOk && previewing && (
-            <video
-              key={hook.preview}
-              src={hook.preview}
-              muted
-              loop
-              autoPlay
-              playsInline
-              aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-            />
-          )}
+          <AnimatePresence>
+            {loopOk && (previewing || arriving) && (
+              <motion.video
+                key={hook.preview}
+                // Softens as it goes, so its last picture and the cover never show as two faces.
+                exit={{ opacity: 0, filter: "blur(14px)", transition: { duration: 0.4 } }}
+                src={hook.preview}
+                poster={arriving ? openingFirst : undefined}
+                muted
+                loop={previewing}
+                onEnded={() => setArriving(false)}
+                autoPlay={!arriving}
+                preload="auto"
+                playsInline
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+              />
+            )}
+          </AnimatePresence>
           {/* play affordance */}
           <button
             onClick={handlePlay}
             aria-label={`Watch ${feat.name}, hook ${hook.label}, with sound`}
-            className="absolute inset-0 flex flex-col items-center justify-center gap-3 group"
+            className={`absolute inset-0 flex flex-col items-center gap-3 pt-[129%] group ${controls}`} // clear of the face; the % is of the width
           >
             <span className="w-16 h-16 rounded-full bg-[#F4ECDC] shadow-elevated flex items-center justify-center transition-transform group-hover:scale-110">
               <Play className="w-7 h-7 text-[#5C1220] ml-1" fill="currentColor" />
@@ -251,7 +316,7 @@ const HeroSection = () => {
           Only shown when the video has more than one hook. */}
       {feat.hooks.length > 1 && (
       <div
-        className={`absolute left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 rounded-full pl-2.5 pr-1 py-1 ${playing ? "top-2.5" : "top-[calc(50%+4.25rem)]"}`}
+        className={`absolute left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 rounded-full pl-2.5 pr-1 py-1 ${controls} ${playing ? "top-2.5" : "top-[calc(61.1%+7.1rem)]"}`}
         style={{ background: "rgba(46,20,25,0.55)", backdropFilter: "blur(6px)" }}
         role="group"
         aria-label="Choose a hook"
@@ -294,7 +359,7 @@ const HeroSection = () => {
       ref={sectionRef}
       onPointerDownCapture={() => setTouched(true)}
       className="relative min-h-screen overflow-hidden"
-      style={{ background: "radial-gradient(125% 95% at 76% -8%, #6f1727 0%, #5C1220 50%, #470c17 100%)" }}
+      style={{ background: HERO_BACKGROUND }}
     >
       <BrandWatermark />
       {/* Studio light: a soft warm pool that follows the cursor across the
@@ -311,46 +376,48 @@ const HeroSection = () => {
       {/* Explicit grid placement (rather than source order) so mobile can slot
           the video between the headline and the rest of the copy, while desktop
           keeps all the text stacked in column 1 with the video beside it. */}
-      <div className="container relative z-10 grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-[auto_auto] items-center gap-y-6 gap-x-10 lg:gap-x-8 lg:gap-y-3 pt-20 pb-16 lg:py-24 min-h-screen">
+      {/* Wide screens: the row grows with the window so the text keeps its place
+          near the left instead of drifting to the middle. Navbar matches. */}
+      <div className="container xl:max-w-[clamp(1200px,85.2vw,1640px)] relative z-10 grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-[auto_auto] items-center gap-y-3 sm:gap-y-6 gap-x-10 lg:gap-x-8 lg:gap-y-3 pt-16 sm:pt-20 pb-16 lg:py-24 min-h-screen">
         {/* Headline cluster — script name, small-caps credential kicker with
             lead-rule, then the single full-size serif headline. Above the video
             on mobile; top of column 1 on desktop. */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={intro ? false : { opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
           className="order-1 lg:col-start-1 lg:row-start-1 lg:self-end text-center lg:text-left lg:pl-8 xl:pl-16"
         >
-          <p id="hero-name" className="font-script text-3xl sm:text-4xl leading-none mb-3" style={{ color: "#F2B8B5" }}>
+          <motion.p id="hero-name" {...easeIn(0.08, -12)} className="font-script text-3xl sm:text-4xl leading-none mb-3" style={{ color: "#F2B8B5" }}>
             Jess Cousin
-          </p>
-          <p className="flex items-center gap-2.5 justify-center lg:justify-start mb-3">
+          </motion.p>
+          <motion.p {...easeIn(0, -8)} className="flex items-center gap-2.5 justify-center lg:justify-start mb-3">
             <span aria-hidden="true" className="inline-block w-6 h-[2px] champagne" />
-            <span className="font-body text-xs sm:text-sm font-bold uppercase tracking-[0.16em] sm:tracking-[0.28em]" style={{ color: "#F4ECDC" }}>
+            <span className="font-body text-[min(0.75rem,3.1vw)] sm:text-sm font-bold uppercase tracking-[0.16em] sm:tracking-[0.28em]" style={{ color: "#F4ECDC" }}>
               UGC creator · former lawyer
             </span>
             {/* Trailing rule balances the centred kicker on mobile; desktop is
                 left-aligned so it keeps the single leading rule only. */}
             <span aria-hidden="true" className="inline-block w-6 h-[2px] lg:hidden champagne" />
-          </p>
+          </motion.p>
           {/* Headline lifts off the field: a near-black soft drop shadow plus a
-              nudge from the shared cream to near-white ivory. The two payoff
-              phrases take a blush pink — the oxblood family lightened — so the
+              nudge from the shared cream to near-white ivory. The payoff words
+              take a blush pink — the oxblood family lightened — so the
               promise a brand cares about carries the emphasis. */}
+          {/* The opening's line lands on these three phrases: keep its wording and font. */}
           <h1
-            className="font-heading text-[1.85rem] sm:text-[2.25rem] lg:text-[clamp(2.1rem,2.9vw,2.55rem)] leading-[1.2] tracking-[0.005em] mb-2.5 [text-wrap:balance] lg:[text-wrap:wrap] lg:whitespace-nowrap lg:-mr-40"
-            style={{
-              color: "#FFFAF0",
-              textShadow: "0 2px 18px rgba(20,4,8,0.55)",
-            }}
+            data-hero-line
+            className="font-heading text-[min(9.6vw,2.75rem)] lg:text-[clamp(2.4rem,3.5vw,4.1rem)] leading-[1.1] mb-3.5 lg:whitespace-nowrap lg:-mr-40"
+            style={{ color: "#FFFAF0", textShadow: "0 2px 18px rgba(20,4,8,0.55)" }}
           >
-            Every purchase has <span style={{ color: "#F2B8B5" }}>a&nbsp;reason</span>
-            <br className="hidden lg:inline" /> behind it and <span style={{ color: "#F2B8B5" }}>a&nbsp;doubt</span>
-            <br className="hidden lg:inline" /> standing in the&nbsp;way.
+            <span data-phrase>Now I make</span>{" "}
+            <em data-phrase style={{ color: "#F2B8B5" }}>the&nbsp;case</em>
+            <br />
+            <span data-phrase>for your product.</span>
           </h1>
-          <p className="font-body text-base sm:text-lg font-medium" style={{ color: "rgba(244,236,220,0.88)" }}>
-            I find both, then build the video around&nbsp;them.
-          </p>
+          <motion.p {...easeIn(0.12, -8)} className="font-body text-base sm:text-lg min-[1600px]:text-xl font-medium max-w-md min-[1600px]:max-w-lg mx-auto lg:mx-0 mb-1 sm:mb-4" style={{ color: "rgba(244,236,220,0.88)" }}>
+            Every purchase has a&nbsp;reason behind it and a&nbsp;doubt standing in the&nbsp;way. I&nbsp;find both, then build the video around&nbsp;them.
+          </motion.p>
         </motion.div>
 
         {/* Rest of the copy — below the video on mobile, continues column 1 on desktop */}
@@ -358,6 +425,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15 }}
+          {...easeIn(0.22)}
           className="order-3 lg:col-start-1 lg:row-start-2 lg:self-start text-center lg:text-left flex flex-col lg:pl-8 xl:pl-16"
         >
           <div className="w-12 h-[3px] rounded-full mx-auto lg:mx-0 champagne" />
@@ -383,7 +451,7 @@ const HeroSection = () => {
 
           {/* Third-party proof — editorial pull-quote, above the fold */}
           <figure
-            className="relative max-w-md mx-auto lg:mx-0 mt-1 pl-6 text-left"
+            className="relative max-w-md min-[1600px]:max-w-lg mx-auto lg:mx-0 mt-1 pl-6 text-left"
             onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
           >
@@ -444,7 +512,7 @@ const HeroSection = () => {
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               style={{ transformOrigin: dir > 0 ? "left center" : "right center" }}
             >
-              <blockquote className="font-body italic text-xs leading-relaxed" style={{ color: "rgba(244,236,220,0.85)" }}>
+              <blockquote className="font-body italic text-xs min-[1600px]:text-[0.84rem] leading-relaxed" style={{ color: "rgba(244,236,220,0.85)" }}>
                 {feat.review.quote}
               </blockquote>
               <figcaption className="mt-2 font-body text-xs not-italic" style={{ color: "rgba(244,236,220,0.6)" }}>
@@ -470,11 +538,12 @@ const HeroSection = () => {
 
         {/* Visuals: dominant phone (video) in front, smaller still behind */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={intro ? false : { opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, delay: 0.2 }}
           className="order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center relative flex flex-col items-center justify-center xl:pl-20"
         >
+          <div className="relative flex flex-col items-center min-[1600px]:[@media(min-height:880px)]:scale-[1.15]">
           <div className="relative">
           {/* Back cards: the other two featured videos fan out behind the
               front phone, one each side. Clicking one brings it to the front. */}
@@ -498,12 +567,11 @@ const HeroSection = () => {
             onMouseLeave={() => setHoverSide(null)}
             aria-label={`Show the ${f.name} video`}
             // 3D mode: the card itself is drawn by the 3D side phone, so this
-            // is an invisible click target over it (name pill still shows),
-            // trimmed where it would overlap the front screen.
-            style={ready3D ? { clipPath: side === "right" ? "inset(0 0 0 26%)" : "inset(0 26% 0 0)" } : undefined}
+            // is an invisible click target over it, trimmed where it would overlap the front screen.
+            style={ready3D ? { clipPath: side === "right" ? "inset(0 0 0 26%)" : "inset(0 26% 0 0)" } : { boxShadow: PHONE_FRAME }}
             initial={{ opacity: 0, x: side === "right" ? -40 : 40, rotate: 0 }}
-            animate={{ opacity: 1, x: 0, rotate: side === "right" ? 6 : -6 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
+            animate={waiting ? { opacity: 0.001, x: side === "right" ? -40 : 40, rotate: 0 } : { opacity: 1, x: 0, rotate: side === "right" ? 6 : -6 }}
+            transition={{ duration: opening === "done" ? 0.5 : 0.9, ease: [0.22, 1, 0.36, 1] }}
             className={`group/back relative block w-full aspect-[9/19] rounded-[1.8rem] overflow-hidden ${ready3D ? "" : "shadow-[0_30px_60px_-24px_rgba(0,0,0,0.7)] ring-1 ring-[#F4ECDC]/15"}`}
           >
             <img
@@ -511,23 +579,32 @@ const HeroSection = () => {
               alt=""
               className={`w-full h-full object-cover brightness-[0.62] transition-[filter] duration-300 group-hover/back:brightness-90 ${ready3D ? "opacity-0" : ""}`}
             />
-            <span className={`absolute bottom-4 ${side === "right" ? "right-2.5" : "left-2.5"} inline-flex items-center gap-1 font-body text-[0.65rem] font-medium text-[#F4ECDC]/90 bg-[#2E1419]/45 backdrop-blur-sm px-2.5 py-1 rounded-full transition-colors group-hover/back:bg-[#2E1419]/70`}>
-              {side === "left" && <ArrowLeft className="w-3 h-3" />}
-              {f.name}
-              {side === "right" && <ArrowRight className="w-3 h-3" />}
-            </span>
+            {/* In 3D the name is drawn on the phone itself (see labelRefs). */}
+            {!ready3D && (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[30%]"
+                  style={{ background: "linear-gradient(to top, rgba(46,20,25,0.85), rgba(46,20,25,0.5) 45%, transparent)" }}
+                />
+                <SideName name={f.name} side={side} hidden="44%" className="bottom-4 text-[0.7rem]" />
+              </>
+            )}
           </motion.button>
           </div>
           ))}
 
-          {/* Frameless video — no heavy bezel; soft shadow grounds it */}
+          {/* The flat card wears a slim version of the 3D phones' frame, so the
+              opening's phone lands as the same phone on every screen. */}
           <div
             ref={slotRef}
+            data-hero-phone
             className={
               ready3D
                 ? "relative w-[270px] aspect-[9/19] shrink-0 z-10"
                 : "relative w-[210px] sm:w-[250px] lg:w-[270px] aspect-[9/19] rounded-[2rem] overflow-hidden shadow-[0_42px_72px_-24px_rgba(0,0,0,0.62)] ring-1 ring-[#F4ECDC]/15 shrink-0 z-10 bg-[#2E1419]"
             }
+            style={ready3D ? undefined : { boxShadow: PHONE_FRAME }}
             onMouseEnter={() => setHovering(true)}
             onMouseLeave={() => setHovering(false)}
           >
@@ -548,13 +625,33 @@ const HeroSection = () => {
                   active={featIdx}
                   hover={hoverSide}
                   flat={playing}
+                  settled={landed}
                   anchor={slotRef}
                   screen={screenRef}
+                  labels={labelRefs}
                   onReady={markReady}
                   onSlow={markSlow}
                 />
               </Suspense>
             )}
+            {/* One name plate per 3D phone, the size of its screen. Phone3D moves
+                each with its phone and shows it while that phone is at the side. */}
+            {ready3D &&
+              FEATURED.map((f, i) => (
+                <div
+                  key={f.name}
+                  ref={(el) => {
+                    labelRefs.current[i] = el;
+                  }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{ opacity: 0 }}
+                >
+                  {i !== featIdx && (
+                    <SideName name={f.name} side={i === nextIdx ? "right" : "left"} hidden="50%" className="bottom-6 text-[1.05rem]" />
+                  )}
+                </div>
+              ))}
             <div
               ref={screenRef}
               className="absolute inset-0 rounded-[2rem] overflow-hidden bg-[#2E1419]"
@@ -580,7 +677,7 @@ const HeroSection = () => {
           </div>
 
           {/* Featured picker: choose the video, then the hook */}
-          <div className="relative z-20 mt-5 flex flex-col items-center gap-2.5">
+          <motion.div {...easeIn(0.3)} className="relative z-20 mt-5 flex flex-col items-center gap-2.5">
             <div
               className="flex items-center gap-5"
               role="tablist"
@@ -607,6 +704,7 @@ const HeroSection = () => {
                 );
               })}
             </div>
+          </motion.div>
           </div>
 
         </motion.div>
@@ -618,7 +716,7 @@ const HeroSection = () => {
         onClick={() => scrollTo("#portfolio")}
         aria-label="Scroll to portfolio"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1, y: [0, 8, 0] }}
+        animate={{ opacity: waiting ? 0 : 1, y: [0, 8, 0] }}
         transition={{
           opacity: { duration: 0.6, delay: 0.9 },
           y: { duration: 1.8, repeat: Infinity, ease: "easeInOut" },

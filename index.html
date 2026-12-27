@@ -28,6 +28,15 @@
   <meta name="twitter:title" content="Jess Cousin | UGC Creator for Beauty, Wellness, Tech, Travel &amp; Lifestyle">
   <meta property="og:description" content="UGC creator and former lawyer, based in Thailand. Hook-led video ads for beauty, wellness, tech, travel and lifestyle brands, built for testing.">
   <meta name="twitter:description" content="UGC creator and former lawyer, based in Thailand. Hook-led video ads for beauty, wellness, tech, travel and lifestyle brands, built for testing.">
+
+    <!-- Fonts: linked here rather than from the CSS, so they arrive sooner. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;family=Bilbo+Swash+Caps&amp;display=swap" />
+
+    <!-- The home page opens on oxblood: no white flash before it (Index.tsx takes the class off). -->
+    <style>.dark-start, .dark-start body { background: #5C1220; } .dark-start body { min-height: 100vh; background: radial-gradient(125% 95% at 76% -8%, #6f1727 0%, #5C1220 50%, #470c17 100%); }</style>
+    <script>if (location.pathname === "/" && !location.hash) document.documentElement.classList.add("dark-start");</script>
 </head>
 
   <body>
