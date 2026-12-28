@@ -1,12 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 
 import { Play, ChevronDown, ArrowRight } from "lucide-react";
 import { trackClick } from "@/lib/analytics";
 import BrandWatermark from "@/components/BrandWatermark";
+import humePoster from "@/assets/thumbs/08-dark.jpg";
 // Copies with the wooden box above Jess's head retouched out: at the top of a
 // phone it looks like a crooked notch.
-import humePoster from "@/assets/hero/hume-cover.jpg";
 import humePreviewA from "@/assets/hero/hume-hook-a-preview.mp4";
 import humePreviewB from "@/assets/hero/hume-hook-b-preview.mp4";
 import humePreviewC from "@/assets/hero/hume-hook-c-preview.mp4";
@@ -236,6 +236,17 @@ const HeroSection = ({ opening = "done" }: Props) => {
       cancelAnimationFrame(raf);
     };
   }, [loopOk]);
+
+  // Flat cards (phones, tablets): they lie back and shrink a little as they are
+  // scrolled away. The 3D phones do their own version of this (Phone3D).
+  const { scrollY } = useScroll();
+  const tilts = !ready3D && !playing && loopOk;
+  const leaving = useTransform(scrollY, (y) => {
+    const t = Math.min(1, Math.max(0, (y / window.innerHeight - 0.16) / 0.7));
+    if (!tilts || !t) return "none";
+    const e = t * t * (3 - 2 * t);
+    return `perspective(1000px) rotateX(${(e * 34).toFixed(2)}deg) rotateY(${(e * 14).toFixed(2)}deg) rotateZ(${(e * -4).toFixed(2)}deg) scale(${(1 - e * 0.08).toFixed(4)})`;
+  });
 
   const scrollTo = (id: string) =>
     document.querySelector(id)?.scrollIntoView({ behavior: "smooth" });
@@ -544,7 +555,7 @@ const HeroSection = ({ opening = "done" }: Props) => {
           className="order-2 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-center relative flex flex-col items-center justify-center xl:pl-20"
         >
           <div className="relative flex flex-col items-center min-[1600px]:[@media(min-height:880px)]:scale-[1.15]">
-          <div className="relative">
+          <motion.div className="relative" style={{ transform: leaving }}>
           {/* Back cards: the other two featured videos fan out behind the
               front phone, one each side. Clicking one brings it to the front. */}
           {[
@@ -674,7 +685,7 @@ const HeroSection = ({ opening = "done" }: Props) => {
               )}
             </div>
           </div>
-          </div>
+          </motion.div>
 
           {/* Featured picker: choose the video, then the hook */}
           <motion.div {...easeIn(0.3)} className="relative z-20 mt-5 flex flex-col items-center gap-2.5">

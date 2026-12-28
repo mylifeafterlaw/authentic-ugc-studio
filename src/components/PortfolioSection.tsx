@@ -38,6 +38,10 @@ import skinUsedPoster from "@/assets/skin-used-to-look-like-this-poster.jpg";
 const humeBand2Hook3 = r2("hume-band2-hook3.mp4");
 const evolveHookA = r2("evolve-hook-a.mp4");
 import humeBand2Hook3Poster from "@/assets/hume-band2-hook3-poster.jpg";
+import humePreviewA from "@/assets/hero/hume-hook-a-preview.mp4";
+import humePreviewB from "@/assets/hero/hume-hook-b-preview.mp4";
+import humePreviewC from "@/assets/hero/hume-hook-c-preview.mp4";
+import humePreviewD from "@/assets/hero/hume-hook-d-preview.mp4";
 const creatineAsmr = r2("creatine-asmr.mp4");
 import creatineAsmrPoster from "@/assets/creatine-asmr-poster.jpg";
 const creatineTtc = r2("creatine-ttc.mp4");
@@ -181,10 +185,10 @@ const allCategories: Category[] = [
         tags: ["Talking-to-camera", "Hook-led", "Hook variations"],
         // A = the live hook (matches the approved thumbnail); B-D = Hooks 1, 2, 4.
         hooks: [
-          { label: "A", video: humeBand2Hook3, preview: r2("hume-band2-hook3-preview.mp4") },
-          { label: "B", video: r2("hume-band2-hook1.mp4"), preview: r2("hume-band2-hook1-preview.mp4") },
-          { label: "C", video: r2("hume-band2-hook2.mp4"), preview: r2("hume-band2-hook2-preview.mp4") },
-          { label: "D", video: r2("hume-band2-hook4.mp4"), preview: r2("hume-band2-hook4-preview.mp4") },
+          { label: "A", video: humeBand2Hook3, preview: humePreviewA },
+          { label: "B", video: r2("hume-band2-hook1.mp4"), preview: humePreviewB },
+          { label: "C", video: r2("hume-band2-hook2.mp4"), preview: humePreviewC },
+          { label: "D", video: r2("hume-band2-hook4.mp4"), preview: humePreviewD },
         ],
       },
       {

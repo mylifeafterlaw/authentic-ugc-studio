@@ -4,6 +4,7 @@ import { clamp01, frameUrls, lightMask, loadFrames, markOpeningSeen, smooth, spa
 import standUrl from "@/assets/morph/opening-stand.webp";
 import phoneUrl from "@/assets/morph/opening-phone.webp";
 import firstUrl from "@/assets/morph/opening-first.webp";
+import passUrl from "@/assets/morph/lawyer-pass.webp";
 
 // The site's opening: the lawyer-to-creator morph plays by itself over the hero.
 // Its phone films the hero's first video; then the light goes down, and the
@@ -22,17 +23,17 @@ const ENOUGH = Math.ceil(FRAMES.length / 2) + 1;
 const ENTER = 550; // the first line and the scales fade in together
 const PACE: [number, number][] = [
   [0, 0], // the scales settle while the first line is read
-  [850, 0.2],
-  [2000, 0.755], // scales to phone
-  [2250, 0.855], // two flickers, then a warm glow
-  [2310, 0.858], // the shortest of beats
-  [2700, 1], // full light, and the screen wakes
+  [1150, 0.2],
+  [2300, 0.755], // scales to phone
+  [2550, 0.855], // two flickers, then a warm glow
+  [2610, 0.858], // the shortest of beats
+  [3000, 1], // full light, and the screen wakes
 ];
-const BLOOM = [2300, 2880]; // the light spreads over the page
-const LINE = [2440, 2940];
-const LIVE = [2440, 2860]; // the screen lights up, with the video already playing on it
-const FINDER = [2820, 3060]; // then the camera's REC badge and corners
-const PLAY = 3560; // the line has been read
+const BLOOM = [2600, 3180]; // the light spreads over the page
+const LINE = [2740, 3240];
+const LIVE = [2740, 3160]; // the screen lights up, with the video already playing on it
+const FINDER = [3120, 3360]; // then the camera's REC badge and corners
+const PLAY = 3860; // the line has been read
 const FLY = 950; // into the hero
 const REVEAL = 0.86; // this far into the flight, the rest of the hero starts to ease in
 const LAND = 260; // cross-fade onto the hero's own phone
@@ -91,12 +92,12 @@ const Opening = ({ onStage }: Props) => {
     let entered = 0; // ms since the first line and the scales could show
     let fonts = false; // never shows the line in a stand-in font
     const font = '40px "DM Serif Display"';
+    const picture = (src: string) => Object.assign(new Image(), { src });
     void Promise.race([
-      Promise.all([document.fonts.load(font), document.fonts.load(`italic ${font}`)]),
+      Promise.all([document.fonts.load(font), document.fonts.load(`italic ${font}`), picture(passUrl).decode()]).catch(() => {}),
       new Promise((r) => setTimeout(r, 1500)),
     ]).then(() => (fonts = true));
     const loader = loadFrames(FRAMES, ORDER, (n) => (loaded = n));
-    const picture = (src: string) => Object.assign(new Image(), { src });
     const stand = picture(standUrl);
     const first = picture(firstUrl);
     const ready = (img: HTMLImageElement | null) => !!img?.complete && img.naturalWidth > 0;
@@ -159,6 +160,7 @@ const Opening = ({ onStage }: Props) => {
         m.paint(
           {
             enter: smooth(clamp01(entered / ENTER)),
+            since: phase === "load" ? entered : entered + clock,
             at,
             glow: glowAt(at),
             bloom: 1 - (1 - span(t, BLOOM[0], BLOOM[1])) ** 2,

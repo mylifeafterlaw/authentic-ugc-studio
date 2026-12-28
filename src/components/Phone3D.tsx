@@ -60,6 +60,13 @@ const POSES: Record<"front" | "left" | "right", Pose> = {
   right: { x: SIDE_X, y: 0, z: SIDE_Z, rx: 0, ry: -0.38, rz: -0.105, s: SIDE_SCALE },
   left: { x: -SIDE_X, y: 0, z: SIDE_Z, rx: 0, ry: 0.38, rz: 0.105, s: SIDE_SCALE },
 };
+// Where scrolling takes each phone by the time the hero has gone: the front one
+// lies back and turns, the side ones swing out and lift away at their own pace.
+const AWAY: typeof POSES = {
+  front: { x: 0, y: 0.1, z: -0.3, rx: -0.55, ry: 0.5, rz: 0.06, s: 0 },
+  right: { x: 0.24, y: -0.16, z: 0.3, rx: -0.35, ry: -0.25, rz: -0.2, s: 0 },
+  left: { x: -0.24, y: -0.3, z: 0.1, rx: -0.35, ry: 0.4, rz: 0.24, s: 0 },
+};
 const roleOf = (i: number, active: number, n: number) => {
   const off = (i - active + n) % n;
   return off === 0 ? "front" : off === 1 ? "right" : "left";
@@ -262,12 +269,26 @@ function Fan({ posters, active, hover, flat, settled, anchor, screen, labels, on
     const { clamp, damp } = THREE.MathUtils;
     const time = state.clock.elapsedTime;
     let frontGap = 0;
+    // 0 at the top of the page, 1 while a good part of the phones is still in view.
+    const far = clamp(window.scrollY / (window.innerHeight * 0.62), 0, 1);
+    const away = 0.5 * far + 0.5 * far * far * (3 - 2 * far);
 
     for (let i = 0; i < n; i++) {
       const g = groups.current[i];
       if (!g) continue;
       const role = roleOf(i, active, n);
-      const p = POSES[role];
+      const rest = POSES[role];
+      const to = AWAY[role];
+      const go = role === "front" && flat ? 0 : away; // a playing video stays square
+      const p: Pose = {
+        x: rest.x + to.x * go,
+        y: rest.y + to.y * go,
+        z: rest.z + to.z * go,
+        rx: rest.rx + to.rx * go,
+        ry: rest.ry + to.ry * go,
+        rz: rest.rz + to.rz * go,
+        s: rest.s,
+      };
       // Front phone looks at the cursor (or straight ahead while playing);
       // everyone floats a little, out of step with each other.
       const look = role === "front" && !flat;

@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import passUrl from "@/assets/morph/lawyer-pass.webp";
 import { clamp01, CREAM, HERO_BACKGROUND, lightMask, smooth, span, type Frames } from "@/lib/morph";
 
 // One screen of the lawyer-to-creator morph: the picture, the two lines and the
@@ -16,6 +17,8 @@ export type Moment = {
   glow: number;
   /** How far its light has spread over the page, 0-1. */
   bloom: number;
+  /** ms since the first line and the scales came in. */
+  since: number;
   /** How far "Eight years in law." has gone, 0-1. */
   lawOut: number;
   /** How far "Now I make the case for your product." has arrived, 0-1. */
@@ -52,6 +55,7 @@ const MorphStage = forwardRef<MorphHandle>((_, handle) => {
   const dark = useRef<HTMLDivElement>(null);
   const ember = useRef<HTMLDivElement>(null);
   const halo = useRef<HTMLDivElement>(null);
+  const pass = useRef<HTMLDivElement>(null);
   const before = useRef<HTMLParagraphElement>(null);
   const after = useRef<HTMLParagraphElement>(null);
   // The scales are as wide as the picture, the ring light only 0.7 of it. So
@@ -83,11 +87,19 @@ const MorphStage = forwardRef<MorphHandle>((_, handle) => {
       fade: (opacity) => void (canvas.current!.style.opacity = String(opacity)),
       box: () => canvas.current!.getBoundingClientRect(),
       phrases: () => [...after.current!.querySelectorAll<HTMLElement>("[data-phrase]")],
-      paint: ({ enter, at, glow, bloom, lawOut, adsIn }, frames) => {
+      paint: ({ enter, since, at, glow, bloom, lawOut, adsIn }, frames) => {
         content.current!.style.opacity = String(enter);
         const { from, lift } = fit.current;
         const growth = smooth(span(at, 0.26, 0.6));
         picture.current!.style.transform = `translate(-50%, ${-lift * (1 - growth)}px) scale(${from + (1 - from) * growth})`;
+        // Jess's old work pass hangs on the scales: it swings to rest as they come
+        // in, and lifts off just before the beam it hangs from starts to bend.
+        const off = smooth(span(at, 0.17, 0.31));
+        const swing = 11 * Math.exp(-since / 620) * Math.cos(since / 170) - 8 * off;
+        const p = pass.current!.style;
+        p.visibility = off >= 1 ? "hidden" : "visible";
+        p.opacity = String(1 - smooth(span(off, 0.3, 0.95)));
+        p.transform = `translate(-50%, ${-42 * off}%) rotate(${swing.toFixed(2)}deg)`;
         // Between two frames, blend them: it keeps slow moments fluid, and
         // softens fast ones like a camera would. Uses the nearest ones loaded.
         const want = at * (frames.length - 1);
@@ -183,6 +195,22 @@ const MorphStage = forwardRef<MorphHandle>((_, handle) => {
               // Lets the floor shadow melt away instead of stopping at the picture's edge.
               style={{ maskImage: "linear-gradient(to right, transparent, #000 1.5%, #000 98.5%, transparent)" }}
             />
+            {/* The pass is sized in em: 1em is 1.35% of the picture's width. */}
+            <div className="absolute inset-0" style={{ containerType: "inline-size" }}>
+              <div ref={pass} className="invisible absolute left-1/2 top-[15.5%] w-[21em] origin-top text-[1.35cqw]">
+                <svg viewBox="0 0 210 116" className="block w-full" aria-hidden>
+                  <path d="M102 94 L91 16 Q90 3 105 3 Q120 3 119 16 L108 94" stroke="#f2b8b5" strokeWidth="6" strokeLinejoin="round" fill="none" />
+                  <rect x="97" y="88" width="16" height="16" rx="3" fill="#c9a184" />
+                  <circle cx="105" cy="109" r="6" fill="none" stroke="#c9a184" strokeWidth="3.5" />
+                </svg>
+                <div className="-mt-[0.5em] rounded-[1.3em] bg-[#F8F1E4] px-[1.1em] pb-[1.1em] pt-[2.2em] text-center shadow-[0_1.6em_3em_-0.8em_rgba(20,4,8,0.75)]">
+                  <span className="absolute left-1/2 top-[11.9em] h-[0.7em] w-[4em] -translate-x-1/2 rounded-full bg-[#5C1220]" />
+                  <img src={passUrl} alt="Jess at work as a lawyer" className="block aspect-[4/5] w-full rounded-[0.6em] object-cover" />
+                  <span className="mt-[0.35em] block font-heading text-[2.5em] leading-none text-[#5C1220]">Jess Cousin</span>
+                  <span className="mt-[0.5em] block font-body text-[1.35em] font-bold uppercase leading-none tracking-[0.22em] text-[#3b2326]">Lawyer</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
