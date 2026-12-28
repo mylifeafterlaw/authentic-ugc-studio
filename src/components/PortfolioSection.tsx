@@ -80,6 +80,7 @@ type Tile = {
 type Category = {
   id: string;
   name: string;
+  hidden?: boolean; // keep the section here but leave it off the site
   tiles: Tile[];
 };
 
@@ -289,6 +290,7 @@ const allCategories: Category[] = [
   {
     id: "lifestyle-experience",
     name: "Lifestyle & Experience",
+    hidden: true, // off the site since Dec 2026: Thai venue work isn't relevant to UGC brands
     tiles: [
       {
         subject: "Heart N Soul Massage · Chiang Mai",
@@ -336,8 +338,8 @@ const allCategories: Category[] = [
   },
 ];
 
-// Tiles marked pending stay hidden until their videos are uploaded to R2.
-const categories: Category[] = allCategories.map((c) => ({ ...c, tiles: c.tiles.filter((t) => !t.pending) }));
+// Hidden categories are left out; tiles marked pending wait for their R2 upload.
+const categories: Category[] = allCategories.filter((c) => !c.hidden).map((c) => ({ ...c, tiles: c.tiles.filter((t) => !t.pending) }));
 
 // Ordered FORMAT tag vocabulary for the cross-section filter bar. These cut
 // across categories (not a duplicate of the section headings) on a single
