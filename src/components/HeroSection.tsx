@@ -116,7 +116,8 @@ const HeroSection = ({ opening = "done" }: Props) => {
   const [intro] = useState(opening !== "done");
   const waiting = opening === "loading" || opening === "playing" || opening === "flying";
   useEffect(() => {
-    if (opening === "playing") setArriving(true);
+    // From the start, so the clip is ready by the time the phone lights up.
+    if (opening === "loading" || opening === "playing") setArriving(true);
     if (opening === "landed") setLanded(true);
     if (opening === "skipped") setArriving(false);
   }, [opening]);
@@ -311,6 +312,7 @@ const HeroSection = ({ opening = "done" }: Props) => {
           {/* play affordance */}
           <button
             onClick={handlePlay}
+            data-hero-controls
             aria-label={`Watch ${feat.name}, hook ${hook.label}, with sound`}
             className={`absolute inset-0 flex flex-col items-center gap-3 pt-[129%] group ${controls}`} // clear of the face; the % is of the width
           >
@@ -330,6 +332,7 @@ const HeroSection = ({ opening = "done" }: Props) => {
       <div
         className={`absolute left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 rounded-full pl-2.5 pr-1 py-1 ${controls} ${playing ? "top-2.5" : "top-[calc(61.1%+7.1rem)]"}`}
         style={{ background: "rgba(46,20,25,0.55)", backdropFilter: "blur(6px)" }}
+        data-hero-controls
         role="group"
         aria-label="Choose a hook"
         onMouseLeave={() => !playing && setPreviewing(false)}

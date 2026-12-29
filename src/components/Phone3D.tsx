@@ -78,6 +78,9 @@ const BEHIND_DIP = 1.1;
 // Poster brightness on the side phones (the flat cards used brightness 0.62).
 const DIM = 0.62;
 const DIM_HOVER = 0.9;
+// The same dimness as the flat cards' brightness(0.62), so the 3D phones can take
+// over from them without a flash (WebGL colours are linear, CSS ones are not).
+const DIM_FLAT = 0.35;
 
 // Shade at the foot of the side phones, so the client name reads on any poster.
 // Drawn in WebGL (not HTML) so the front phone covers it properly.
@@ -166,20 +169,23 @@ function Fan({ posters, active, hover, flat, settled, anchor, screen, labels, on
   const textures = useTexture(posters);
   const bodies = useMemo(() => posters.map(() => scene.clone(true)), [scene, posters]);
   const screenGeo = useMemo(roundedScreen, []);
+  const n = posters.length;
+  const [firstRoles] = useState(() => posters.map((_, i) => roleOf(i, active, n)));
   const materials = useMemo(
     () =>
-      textures.map((t) => {
+      textures.map((t, i) => {
         coverCrop(t);
-        return new THREE.MeshBasicMaterial({ map: t, toneMapped: false });
+        const m = new THREE.MeshBasicMaterial({ map: t, toneMapped: false });
+        if (firstRoles[i] !== "front") m.color.setScalar(DIM_FLAT);
+        return m;
       }),
-    [textures],
+    [textures, firstRoles],
   );
   const shades = useMemo(() => {
     const map = footShade();
-    return posters.map(() => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-  }, [posters]);
+    return posters.map((_, i) => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: firstRoles[i] === "front" ? 0 : 1, depthWrite: false, toneMapped: false }));
+  }, [posters, firstRoles]);
   const groups = useRef<(THREE.Group | null)[]>([]);
-  const n = posters.length;
   // Load-in poses, fixed at first render (so later renders never reset them):
   // the front phone swings round, the side phones fan out from behind it.
   const [starts] = useState(() =>
@@ -189,7 +195,7 @@ function Fan({ posters, active, hover, flat, settled, anchor, screen, labels, on
         const p = POSES[role];
         return {
           position: [p.x, p.y, p.z] as [number, number, number],
-          rotation: [p.rx, p.ry, p.rz] as [number, number, number],
+          rotation: [p.rx, 0, p.rz] as [number, number, number],
           scale: p.s,
         };
       }
@@ -227,7 +233,6 @@ function Fan({ posters, active, hover, flat, settled, anchor, screen, labels, on
     const slot = anchor.current;
     const scr = screen.current;
     if (slot) slot.style.perspective = `${PERSPECTIVE}px`;
-    onReady();
     const onMove = (e: PointerEvent) => {
       const r = anchor.current?.getBoundingClientRect();
       if (!r) return;
@@ -244,13 +249,21 @@ function Fan({ posters, active, hover, flat, settled, anchor, screen, labels, on
         scr.style.transition = "";
       }
     };
-  }, [anchor, screen, onReady]);
+  }, [anchor, screen]);
 
   // Frame-rate check over the first few seconds after load: under ~24 fps the
   // motion judders and slows the page, so hand back to the flat cards.
   const probe = useRef({ start: -1, frames: 0, done: false });
 
+  // The flat cards stay until the 3D has really been drawn (twice), so the
+  // phones never blink while it gets ready.
+  const drawn = useRef(0);
+
   useFrame((state, dt) => {
+    if (drawn.current < 3) {
+      if (++drawn.current === 3) onReady();
+      return;
+    }
     const pr = probe.current;
     if (!pr.done && document.visibilityState === "visible") {
       const now = performance.now();
@@ -323,7 +336,10 @@ function Fan({ posters, active, hover, flat, settled, anchor, screen, labels, on
       const label = labels.current?.[i];
       if (label) {
         label.style.transform = glassTransform(g);
-        label.style.transition = named ? "opacity 0.3s ease-out" : "none";
+        // The first time, the name is already there on the flat card.
+        const fresh = !label.dataset.seen;
+        label.dataset.seen = "1";
+        label.style.transition = named && !fresh ? "opacity 0.3s ease-out" : "none";
         label.style.opacity = named ? (hover === role ? "1" : "0.9") : "0";
       }
 
