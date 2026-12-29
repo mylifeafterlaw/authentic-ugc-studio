@@ -69,7 +69,7 @@ const AboutSection = () => (
             ))}
           </ul>
 
-          <p className="mt-6 font-script text-3xl sm:text-4xl leading-none" style={{ color: OX }}>
+          <p className="mt-6 font-heading italic text-2xl sm:text-[1.75rem] leading-snug" style={{ color: OX }}>
             Same person on camera as off it.
           </p>
         </motion.div>

@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion"
 import { Play, ChevronDown, ArrowRight } from "lucide-react";
 import { trackClick } from "@/lib/analytics";
 import BrandWatermark from "@/components/BrandWatermark";
+import NameMark from "@/components/NameMark";
 import humePoster from "@/assets/thumbs/08-dark.jpg";
 // Copies with the wooden box above Jess's head retouched out: at the top of a
 // phone it looks like a crooked notch.
@@ -399,8 +400,8 @@ const HeroSection = ({ opening = "done" }: Props) => {
           transition={{ duration: 0.7 }}
           className="order-1 lg:col-start-1 lg:row-start-1 lg:self-end text-center lg:text-left lg:pl-8 xl:pl-16"
         >
-          <motion.p id="hero-name" {...easeIn(0.08, -12)} className="font-script text-3xl sm:text-4xl leading-none mb-3" style={{ color: "#F2B8B5" }}>
-            Jess Cousin
+          <motion.p id="hero-name" {...easeIn(0.08, -12)} className="flex justify-center lg:justify-start mb-4" style={{ color: "#F2B8B5" }}>
+            <NameMark className="w-[150px] sm:w-[185px]" />
           </motion.p>
           <motion.p {...easeIn(0, -8)} className="flex items-center gap-2.5 justify-center lg:justify-start mb-3">
             <span aria-hidden="true" className="inline-block w-6 h-[2px] champagne" />

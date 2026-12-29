@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { trackClick } from "@/lib/analytics";
 import jcMark from "@/assets/jc-mark.png";
+import NameMark from "@/components/NameMark";
 import { Link } from "react-router-dom";
 import type { OpeningStage } from "@/lib/morph";
 
@@ -60,7 +61,7 @@ const Navbar = ({ opening = "done" }: { opening?: OpeningStage }) => {
             height={36}
             className="w-9 h-9"
           />
-          <span className="relative h-8 overflow-hidden flex items-center">
+          <span className="relative h-9 overflow-hidden flex items-center">
             <AnimatePresence>
               {showName && (
                 <motion.span
@@ -69,10 +70,10 @@ const Navbar = ({ opening = "done" }: { opening?: OpeningStage }) => {
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: 24, opacity: 0 }}
                   transition={{ duration: 0.35, ease: "easeOut" }}
-                  className="font-script text-2xl sm:text-[1.7rem] leading-none whitespace-nowrap"
+                  className="block"
                   style={{ color: "#5C1220" }}
                 >
-                  Jess Cousin
+                  <NameMark className="w-[112px] sm:w-[124px]" />
                 </motion.span>
               )}
             </AnimatePresence>

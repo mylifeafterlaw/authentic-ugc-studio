@@ -834,7 +834,7 @@ const PortfolioSection = () => {
   const shownCount = visibleCategories.reduce((n, c) => n + c.tiles.length, 0);
 
   return (
-    <section id="portfolio" className="pt-20 lg:pt-28 pb-0 scroll-smooth overflow-x-clip bg-[#F4ECDC]">
+    <section id="portfolio" className="pt-8 lg:pt-10 pb-0 scroll-mt-14 scroll-smooth overflow-x-clip bg-[#F4ECDC]">
     <div className="mx-auto w-full max-w-[1500px] px-6">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
