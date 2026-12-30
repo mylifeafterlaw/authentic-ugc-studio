@@ -32,6 +32,8 @@ export type MorphHandle = {
   fade: (opacity: number) => void;
   /** The canvas's place on screen. */
   box: () => DOMRect;
+  /** The first line, "Eight years in law." */
+  firstLine: () => HTMLElement;
   /** The three phrases of the second line, which fly on to the hero's headline. */
   phrases: () => HTMLElement[];
 };
@@ -86,6 +88,7 @@ const MorphStage = forwardRef<MorphHandle>((_, handle) => {
       show: (img) => draw(img),
       fade: (opacity) => void (canvas.current!.style.opacity = String(opacity)),
       box: () => canvas.current!.getBoundingClientRect(),
+      firstLine: () => before.current!,
       phrases: () => [...after.current!.querySelectorAll<HTMLElement>("[data-phrase]")],
       paint: ({ enter, since, at, glow, bloom, lawOut, adsIn }, frames) => {
         content.current!.style.opacity = String(enter);

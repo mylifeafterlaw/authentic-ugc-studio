@@ -45,11 +45,11 @@ const PATIENCE = 3200; // longest wait for the pictures before giving up
 // its graphics chip stops for about a tenth of a second to get ready, which
 // showed as stutters on a first visit. So before anything moves, these moments
 // of the film, then of the flight, are drawn once behind a plain cover.
-const REHEARSE = [300, 1890, 2213, 2560, 2800, 3000];
-const REHEARSE_FLIGHT = [0.3, 0.3, 0.3, 0.7, 0.7, 0.7]; // repeated, as a busy chip skips pictures
+const REHEARSE = [300, 1890, 2800];
+const REHEARSE_FLIGHT = [0.3, 0.3, 0.7, 0.7]; // repeated, as a busy chip skips pictures
 const REHEARSE_BY = 1500; // starts by now (ms), or the opening goes on without it
 const SETTLE_FRAMES = 3; // lets the graphics chip catch up before the cover lifts
-const REHEARSE_FOR = 1300; // longest it may take (ms), on slow computers
+const REHEARSE_FOR = 2000; // longest it may take (ms), on slow computers
 
 const glide = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 
@@ -97,6 +97,19 @@ const Opening = ({ onStage }: Props) => {
     let step = 0; // place in the rehearsal
     let rehearsed = false;
     let curtain = 0; // when the rehearsal began
+    let title: HTMLElement | null = null;
+    // The first line shows at once, in front of the cover, so there is something
+    // to read during the rehearsal. The real one takes over from this copy once the scales are in.
+    const showTitle = () => {
+      const from = morph.current!.firstLine();
+      const box = from.getBoundingClientRect();
+      title = from.cloneNode(true) as HTMLElement;
+      title.className = "pointer-events-none absolute z-40 text-center font-heading lg:text-left";
+      title.setAttribute("aria-hidden", "true");
+      Object.assign(title.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, opacity: "1", transform: "none" });
+      root.current!.append(title);
+      title.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" });
+    };
     const begun = last;
     let raf = 0;
     let loaded = 0;
@@ -328,15 +341,20 @@ const Opening = ({ onStage }: Props) => {
       last = now;
       lastGap = gap;
       clock += dt;
+      const m = morph.current!;
       if (phase === "load" && !rehearsed) {
-        const set = fonts && loader.frames[0] && loader.frames[LAST] && ready(stand) && ready(first) && ready(shell.current);
+        if (fonts && !title) showTitle();
+        const set = fonts && title && loader.frames[0] && loader.frames[LAST] && ready(stand) && ready(first) && ready(shell.current);
         if (step || set) {
           if (!step) curtain = now;
           else if (now - curtain > REHEARSE_FOR) step = Math.max(step, REHEARSE.length + REHEARSE_FLIGHT.length);
           rehearsed = rehearse();
         } else if (now - begun > REHEARSE_BY) rehearsed = true;
         else film(0, 0, 0);
-        if (rehearsed) cover.current!.style.display = "none";
+        if (rehearsed) {
+          cover.current!.style.display = "none";
+          if (title) m.firstLine().style.visibility = "hidden"; // or the two would look bold together
+        }
         raf = requestAnimationFrame(tick);
         return;
       }
@@ -345,6 +363,11 @@ const Opening = ({ onStage }: Props) => {
         const t = phase === "load" ? 0 : clock;
         if (fonts && loader.frames[0]) entered += dt;
         film(t, entered, phase === "load" ? entered : entered + clock);
+        if (title && entered >= ENTER) {
+          m.firstLine().style.visibility = "";
+          title.remove();
+          title = null;
+        }
         if (phase === "load") {
           // Start once the rest should arrive before it is needed.
           const left = ((ENOUGH - loaded) * (now - begun)) / Math.max(1, loaded);

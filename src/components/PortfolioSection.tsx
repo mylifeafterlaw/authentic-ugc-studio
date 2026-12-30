@@ -840,11 +840,14 @@ const PortfolioSection = () => {
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="text-center mb-10"
+        className="mb-8 lg:mb-10 flex items-center justify-center gap-4 lg:gap-7"
       >
-        <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl text-foreground mb-3">
+        {/* The hero's gold rules, either side, so this reads as the main event. */}
+        <span aria-hidden="true" className="h-[2px] w-9 sm:w-16 lg:w-20 champagne" />
+        <h2 className="font-heading text-[2.5rem] sm:text-[3.25rem] lg:text-[4.25rem] leading-[1.05] text-[#5C1220]">
           Portfolio
         </h2>
+        <span aria-hidden="true" className="h-[2px] w-9 sm:w-16 lg:w-20 champagne" />
       </motion.div>
 
       {/* PRIMARY: category navigation — serif, prominent, first */}
