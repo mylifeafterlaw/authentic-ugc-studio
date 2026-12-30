@@ -9,7 +9,7 @@ import type { OpeningStage } from "@/lib/morph";
 
 const navLinks = [
   { label: "Portfolio", href: "#portfolio" },
-  { label: "How I work", href: "#how-i-work" },
+  { label: "How I help", href: "#how-i-work" },
   { label: "Services", href: "#services" },
   { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },

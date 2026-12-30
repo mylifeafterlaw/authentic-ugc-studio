@@ -1,4 +1,6 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, useLayoutEffect } from "react";
+import { flushSync } from "react-dom";
+import { easedFloatAt, FLOAT_PX } from "@/lib/float";
 import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 
 import { Play, ChevronDown, ArrowRight } from "lucide-react";
@@ -147,7 +149,8 @@ const HeroSection = ({ opening = "done" }: Props) => {
   const [hoverSide, setHoverSide] = useState<"left" | "right" | null>(null);
   const [use3D, setUse3D] = useState(false);
   const [ready3D, setReady3D] = useState(false);
-  const markReady = useCallback(() => setReady3D(true), []);
+  // At once, so the flat cards and the 3D phones swap within one picture.
+  const markReady = useCallback(() => flushSync(() => setReady3D(true)), []);
   // Phone3D reports a low frame rate: switch to the flat cards for good.
   const markSlow = useCallback(() => {
     if (force3D()) return;
@@ -238,6 +241,35 @@ const HeroSection = ({ opening = "done" }: Props) => {
       cancelAnimationFrame(raf);
     };
   }, [loopOk]);
+
+  // The flat cards float too: until the 3D takes over, and everywhere it doesn't run.
+  const sideRefs = useRef<Record<"left" | "right", HTMLDivElement | null>>({ left: null, right: null });
+  const floating = loopOk && !ready3D && (landed || opening === "done");
+  const calm = useRef([0, 0]); // how much the front and the side cards float, 0-1
+  useLayoutEffect(() => {
+    const cards = () => [
+      { el: slotRef.current, i: 0, kind: 0 },
+      { el: sideRefs.current.right, i: 1, kind: 1 },
+      { el: sideRefs.current.left, i: 2, kind: 1 },
+    ];
+    if (!floating) {
+      for (const { el } of cards()) if (el) el.style.translate = "";
+      return;
+    }
+    let raf = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const by = 1 - Math.exp(-Math.min(0.1, (now - last) / 1000) * 2.5);
+      last = now;
+      calm.current[0] += ((playing ? 0 : 1) - calm.current[0]) * by; // a playing video stays put
+      calm.current[1] += (1 - calm.current[1]) * by;
+      if (window.scrollY < window.innerHeight)
+        for (const { el, i, kind } of cards()) if (el) el.style.translate = `0 ${(-easedFloatAt(i) * FLOAT_PX * calm.current[kind]).toFixed(2)}px`;
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [floating, playing]);
 
   // Flat cards (phones, tablets): they lie back and shrink a little as they are
   // scrolled away. The 3D phones do their own version of this (Phone3D).
@@ -425,13 +457,15 @@ const HeroSection = ({ opening = "done" }: Props) => {
             className="font-heading text-[min(9.6vw,2.75rem)] lg:text-[clamp(2.4rem,3.5vw,4.1rem)] leading-[1.1] mb-3.5 lg:whitespace-nowrap lg:-mr-40"
             style={{ color: "#FFFAF0", textShadow: "0 2px 18px rgba(20,4,8,0.55)" }}
           >
+            {/* Says what the opening says, for anyone who skipped it or has seen it. */}
+            <motion.span {...easeIn(0.04, -8)} className="block">Eight years in&nbsp;law.</motion.span>
             <span data-phrase>Now I make</span>{" "}
             <em data-phrase style={{ color: "#F2B8B5" }}>the&nbsp;case</em>
             <br />
             <span data-phrase>for your product.</span>
           </h1>
           <motion.p {...easeIn(0.12, -8)} className="font-body text-base sm:text-lg min-[1600px]:text-xl font-medium max-w-md min-[1600px]:max-w-lg mx-auto lg:mx-0 mb-1 sm:mb-4" style={{ color: "rgba(244,236,220,0.88)" }}>
-            Every purchase has a&nbsp;reason behind it and a&nbsp;doubt standing in the&nbsp;way. I&nbsp;find both, then build the video around&nbsp;them.
+            If people are interested but don&rsquo;t buy, something&rsquo;s putting them off. I&nbsp;find out what it is, then make a video ad that answers&nbsp;it.
           </motion.p>
         </motion.div>
 
@@ -568,6 +602,9 @@ const HeroSection = ({ opening = "done" }: Props) => {
           ].map(({ f, idx, side }) => (
           <div
             key={side}
+            ref={(el) => {
+              sideRefs.current[side] = el;
+            }}
             className={`hidden sm:block absolute top-1/2 -translate-y-1/2 w-[160px] lg:w-[185px] ${ready3D ? "z-20" : "z-0"} ${
               side === "right"
                 ? "right-0 translate-x-[68%] lg:translate-x-[66%]"
@@ -640,7 +677,7 @@ const HeroSection = ({ opening = "done" }: Props) => {
                   active={featIdx}
                   hover={hoverSide}
                   flat={playing}
-                  settled={landed}
+                  settled // the flat cards are already in place, so the 3D ones start there too
                   anchor={slotRef}
                   screen={screenRef}
                   labels={labelRefs}

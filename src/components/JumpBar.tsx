@@ -4,7 +4,7 @@ import { trackClick } from "@/lib/analytics";
 // Slim shortcut strip under the hero. No "My work" link: the portfolio starts
 // right below it.
 const LINKS = [
-  { label: "How I work", href: "#how-i-work" },
+  { label: "How I help", href: "#how-i-work" },
   { label: "My services", href: "#services" },
   { label: "More about me", href: "#about" },
 ];

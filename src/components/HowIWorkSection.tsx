@@ -1,30 +1,29 @@
 import { motion } from "framer-motion";
-import { FileCheck2, RefreshCcw, FolderOpen } from "lucide-react";
+import { RefreshCcw, FolderOpen } from "lucide-react";
 
 const OX = "#5C1220";
 
-// How Jess approaches a brief (from her LinkedIn About), then the practical terms.
+// What gets in a brand's way and what Jess does about it, then the practical terms.
 const approach = [
   {
-    title: "Your reviews first",
-    desc: "I read the five-star and the one-star to hear how buyers describe the problem in their own words.",
+    title: "People scroll straight past",
+    desc: "I find the moment a viewer thinks “that’s me” and open the video there.",
   },
   {
-    title: "The problem moment",
-    desc: "I find the second a viewer thinks “that’s me”, and open the video there.",
+    title: "They’re interested, but they don’t buy",
+    desc: "I read your best and worst reviews to find what’s putting people off, then answer it in the video.",
   },
   {
-    title: "The doubt in the way",
-    desc: "I answer the doubt that nearly stopped people buying, before they scroll on.",
+    title: "You’re guessing which ad will work",
+    desc: "You get different hooks and endings from one shoot, so you can test them and see.",
   },
   {
-    title: "Versions to test",
-    desc: "Different hooks and CTAs from one shoot, so your results show which message lands.",
+    title: "Creators don’t stick to the brief",
+    desc: "I was a lawyer for eight years, so I read it properly, and we agree everything in writing before I film.",
   },
 ];
 
 const terms = [
-  { icon: FileCheck2, text: "Scope and usage agreed in writing before I film" },
   { icon: RefreshCcw, text: "Two rounds of revisions included" },
   { icon: FolderOpen, text: "Files delivered through a shared Google Drive folder" },
 ];
@@ -38,9 +37,9 @@ const HowIWorkSection = () => (
         viewport={{ once: true }}
         className="text-center mb-10 md:mb-12"
       >
-        <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl text-foreground mb-3">How I work</h2>
+        <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl text-foreground mb-3">How I can help</h2>
         <p className="font-body text-base text-muted-foreground max-w-xl mx-auto">
-          The thinking behind every video, before I press&nbsp;record.
+          What usually gets in the way, and what I do about&nbsp;it.
         </p>
       </motion.div>
 

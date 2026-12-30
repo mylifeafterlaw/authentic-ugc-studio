@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { easedFloatAt, floatAt } from "@/lib/float";
 
 // The hero's featured videos as a fan of 3D phones (desktop only).
 //
@@ -251,28 +252,38 @@ function Fan({ posters, active, hover, flat, settled, anchor, screen, labels, on
     };
   }, [anchor, screen]);
 
-  // Frame-rate check over the first few seconds after load: under ~24 fps the
-  // motion judders and slows the page, so hand back to the flat cards.
-  const probe = useRef({ start: -1, frames: 0, done: false });
+  // Frame-rate check after load: if the typical frame is slower than ~20 fps
+  // twice running, the motion judders and slows the page, so hand back to the
+  // flat cards. (Typical, not average: one hiccup while the page is still
+  // loading must not cost the visitor the 3D for good.)
+  const probe = useRef<{ start: number; last: number; gaps: number[]; bad: number; done: boolean }>({ start: -1, last: 0, gaps: [], bad: 0, done: false });
 
   // The flat cards stay until the 3D has really been drawn (twice), so the
   // phones never blink while it gets ready.
   const drawn = useRef(0);
 
-  useFrame((state, dt) => {
+  useFrame((_, dt) => {
     if (drawn.current < 3) {
-      if (++drawn.current === 3) onReady();
-      return;
+      // Meanwhile they follow the flat cards' float, to take over mid-move.
+      if (settled) groups.current.forEach((g, i) => g && (g.position.y = POSES[roleOf(i, active, n)].y + easedFloatAt(i)));
+      if (++drawn.current < 3) return;
+      onReady();
     }
     const pr = probe.current;
     if (!pr.done && document.visibilityState === "visible") {
       const now = performance.now();
       if (pr.start < 0) pr.start = now + 600; // skip the first frames (shader compile)
       else if (now > pr.start) {
-        pr.frames++;
-        if (now - pr.start > 2500) {
-          pr.done = true;
-          if ((pr.frames * 1000) / (now - pr.start) < 24) onSlow();
+        if (pr.last) pr.gaps.push(now - pr.last);
+        pr.last = now;
+        if (now - pr.start > 2500 && pr.gaps.length) {
+          const typical = pr.gaps.sort((a, b) => a - b)[pr.gaps.length >> 1];
+          if (typical <= 50) pr.done = true;
+          else if (++pr.bad === 2) {
+            pr.done = true;
+            onSlow();
+          }
+          Object.assign(pr, { start: now, last: 0, gaps: [] });
         }
       }
     }
@@ -280,7 +291,6 @@ function Fan({ posters, active, hover, flat, settled, anchor, screen, labels, on
     // finish a swing in about the same time.
     const d = Math.min(dt, 0.25);
     const { clamp, damp } = THREE.MathUtils;
-    const time = state.clock.elapsedTime;
     let frontGap = 0;
     // 0 at the top of the page, 1 while a good part of the phones is still in view.
     const far = clamp(window.scrollY / (window.innerHeight * 0.62), 0, 1);
@@ -307,7 +317,7 @@ function Fan({ posters, active, hover, flat, settled, anchor, screen, labels, on
       const look = role === "front" && !flat;
       const ry = p.ry + (look ? clamp(aim.current.x * 0.7, -0.32, 0.32) : 0);
       const rx = p.rx + (look ? clamp(aim.current.y * 0.35, -0.14, 0.14) : 0);
-      const bob = role === "front" && flat ? 0 : Math.sin(time * 0.9 + i * 2.1) * 0.03;
+      const bob = role === "front" && flat ? 0 : floatAt(i);
 
       g.position.x = damp(g.position.x, p.x, SWING, d);
       g.position.y = damp(g.position.y, p.y + bob, SWING * 0.6, d);
