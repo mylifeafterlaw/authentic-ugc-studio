@@ -35,7 +35,7 @@ const techAppsVideo2 = r2("Playful_Video_2_-_FINAL-2.mp4");
 import techAppsVideo2Poster from "@/assets/tech-apps-video-2-poster.jpg";
 const skinUsedVideo = r2("skin-used-to-look-like-this.mp4");
 import skinUsedPoster from "@/assets/skin-used-to-look-like-this-poster.jpg";
-const humeBand2Hook3 = r2("hume-band2-hook3.mp4");
+const humeBand2Hook3 = r2("hume-band2-hook3-clean.mp4");
 const evolveHookA = r2("evolve-hook-a.mp4");
 import humeBand2Hook3Poster from "@/assets/hume-band2-hook3-poster.jpg";
 import humePreviewA from "@/assets/hero/hume-hook-a-preview.mp4";
@@ -186,9 +186,9 @@ const allCategories: Category[] = [
         // A = the live hook (matches the approved thumbnail); B-D = Hooks 1, 2, 4.
         hooks: [
           { label: "A", video: humeBand2Hook3, preview: humePreviewA },
-          { label: "B", video: r2("hume-band2-hook1.mp4"), preview: humePreviewB },
-          { label: "C", video: r2("hume-band2-hook2.mp4"), preview: humePreviewC },
-          { label: "D", video: r2("hume-band2-hook4.mp4"), preview: humePreviewD },
+          { label: "B", video: r2("hume-band2-hook1-clean.mp4"), preview: humePreviewB },
+          { label: "C", video: r2("hume-band2-hook2-clean.mp4"), preview: humePreviewC },
+          { label: "D", video: r2("hume-band2-hook4-clean.mp4"), preview: humePreviewD },
         ],
       },
       {

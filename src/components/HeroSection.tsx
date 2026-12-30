@@ -41,10 +41,10 @@ const FEATURED: { name: string; poster: string; hooks: Hook[]; review: Review }[
       role: "Marketing Coordinator, Hume Health",
     },
     hooks: [
-      { label: "A", video: r2("hume-band2-hook3.mp4"), preview: humePreviewA },
-      { label: "B", video: r2("hume-band2-hook1.mp4"), preview: humePreviewB },
-      { label: "C", video: r2("hume-band2-hook2.mp4"), preview: humePreviewC },
-      { label: "D", video: r2("hume-band2-hook4.mp4"), preview: humePreviewD },
+      { label: "A", video: r2("hume-band2-hook3-clean.mp4"), preview: humePreviewA },
+      { label: "B", video: r2("hume-band2-hook1-clean.mp4"), preview: humePreviewB },
+      { label: "C", video: r2("hume-band2-hook2-clean.mp4"), preview: humePreviewC },
+      { label: "D", video: r2("hume-band2-hook4-clean.mp4"), preview: humePreviewD },
     ],
   },
   {
